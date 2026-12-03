@@ -92,7 +92,7 @@ function SleepSegmentTooltip({
 
   return (
     <div
-      className="rounded-xl border bg-card p-3 shadow-sm"
+      className="rounded-md border bg-card p-3 shadow-sm"
       style={{ borderColor: 'hsl(var(--border))' }}
     >
       <p className="mb-2 font-medium text-foreground">{point.date ?? String(label)}</p>
@@ -120,7 +120,7 @@ function SleepSegmentDurationChart({
   countColor,
 }: SleepSegmentDurationChartProps) {
   return (
-    <Card className="rounded-2xl">
+    <Card className="rounded-lg">
       <CardHeader>
         <CardTitle className="text-lg">{title}</CardTitle>
       </CardHeader>

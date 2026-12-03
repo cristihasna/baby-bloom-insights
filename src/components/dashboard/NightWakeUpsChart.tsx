@@ -25,7 +25,7 @@ export function NightWakeUpsChart({ data }: NightWakeUpsChartProps) {
   }, [data]);
 
   return (
-    <Card className="rounded-2xl">
+    <Card className="rounded-lg">
       <CardHeader>
         <CardTitle className="text-lg">Night Wake-ups Trend</CardTitle>
       </CardHeader>
@@ -48,7 +48,7 @@ export function NightWakeUpsChart({ data }: NightWakeUpsChartProps) {
               contentStyle={{
                 backgroundColor: 'hsl(var(--card))',
                 border: '1px solid hsl(var(--border))',
-                borderRadius: '0.75rem',
+                borderRadius: '0.375rem',
               }}
               formatter={(value: number) => [value, 'Wake-ups']}
             />

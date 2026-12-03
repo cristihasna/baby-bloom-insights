@@ -50,14 +50,14 @@ export function NapBar({
         <button
           type="button"
           className={cn(
-            'absolute top-[0.25rem] bottom-[0.25rem] z-10 rounded-md border cursor-pointer p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+            'absolute top-[0.25rem] bottom-[0.25rem] z-10 rounded-sm border cursor-pointer p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
             nap.isNightSleep ? 'border-baby-night-foreground/20' : 'border-baby-sleep-foreground/20',
             !shouldFadeEnd &&
               !shouldFadeStart &&
               (nap.isNightSleep && nightIndicator ? 'bg-baby-night/80' : 'bg-baby-sleep/80'),
           )}
           style={{
-            left,
+            left: `min(${left}, calc(100% - 6px))`,
             width: `max(${width}, 6px)`,
             ...backgroundStyle,
           }}

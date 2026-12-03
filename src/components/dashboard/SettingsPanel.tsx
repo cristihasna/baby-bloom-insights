@@ -52,7 +52,7 @@ export function SettingsPanel({ settings, onUpdateSettings }: SettingsPanelProps
               type="date"
               value={settings.birthDate || ''}
               onChange={(e) => onUpdateSettings({ birthDate: e.target.value || null })}
-              className="rounded-xl"
+              className="rounded-md"
             />
             <p className="text-xs text-muted-foreground">
               Used to calculate baby's age in weeks
@@ -66,7 +66,7 @@ export function SettingsPanel({ settings, onUpdateSettings }: SettingsPanelProps
                 value={settings.nightStartHour.toString()}
                 onValueChange={(v) => onUpdateSettings({ nightStartHour: parseInt(v) })}
               >
-                <SelectTrigger className="rounded-xl">
+                <SelectTrigger className="rounded-md">
                   <SelectValue placeholder="Start" />
                 </SelectTrigger>
                 <SelectContent>
@@ -82,7 +82,7 @@ export function SettingsPanel({ settings, onUpdateSettings }: SettingsPanelProps
                 value={settings.nightEndHour.toString()}
                 onValueChange={(v) => onUpdateSettings({ nightEndHour: parseInt(v) })}
               >
-                <SelectTrigger className="rounded-xl">
+                <SelectTrigger className="rounded-md">
                   <SelectValue placeholder="End" />
                 </SelectTrigger>
                 <SelectContent>

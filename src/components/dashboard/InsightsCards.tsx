@@ -95,7 +95,7 @@ export function InsightsCards({ data }: InsightsCardsProps) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
       {cards.map((card) => (
-        <Card key={card.title} className="rounded-2xl">
+        <Card key={card.title} className="rounded-lg">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
               <card.icon className={`h-4 w-4 ${card.color}`} />

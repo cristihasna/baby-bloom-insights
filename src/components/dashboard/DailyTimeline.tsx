@@ -86,7 +86,7 @@ export function DailyTimeline({ data, birthDate, nightStartHour, nightEndHour, a
     return (
       <div className="space-y-3" data-testid="timeline-mobile-carousel">
         {currentMobileDay ? (
-          <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/20 px-3 py-2">
+          <div className="flex items-center justify-between rounded-md border border-border/60 bg-muted/20 px-3 py-2">
             <div>
               <div className="flex items-center gap-2">
                 <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Swipe days</div>
@@ -347,7 +347,14 @@ export function DailyTimeline({ data, birthDate, nightStartHour, nightEndHour, a
                 style={{ width: `${WEEK_LABEL_WIDTH}px`, minWidth: `${WEEK_LABEL_WIDTH}px` }}
               >
                 {group.weekLabel ? (
-                  <div className="[writing-mode:vertical-rl] rotate-180 text-xs font-medium uppercase tracking-[0.2em] text-primary">
+                  <div
+                    title={group.weekLabel}
+                    className={cn(
+                      '[writing-mode:vertical-rl] rotate-180 max-h-full overflow-hidden text-ellipsis whitespace-nowrap py-0.5 font-medium text-primary',
+                      group.weekLabel.startsWith('Week') && 'uppercase',
+                      group.count <= 1 ? 'text-[9px] tracking-normal' : 'text-xs tracking-[0.2em]',
+                    )}
+                  >
                     {group.weekLabel}
                   </div>
                 ) : null}

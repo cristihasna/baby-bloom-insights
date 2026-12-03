@@ -30,6 +30,10 @@ const DAY_WAKE_WINDOW_REFERENCE_MINUTES = [
   { maxAgeDays: 730, min: 240, max: 360 },
 ];
 
+const Y_AXIS_STEP_MINUTES = 30;
+const Y_AXIS_MIN_MAX_MINUTES = 180;
+const Y_AXIS_FINE_LIMIT_MINUTES = 240;
+
 function formatMinutesToHoursAndMinutes(minutes: number) {
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
@@ -74,7 +78,7 @@ function WakeWindowTooltip({ active, payload, label }: TooltipProps<number, stri
 
   return (
     <div
-      className="rounded-xl border bg-card p-3 shadow-sm"
+      className="rounded-md border bg-card p-3 shadow-sm"
       style={{ borderColor: 'hsl(var(--border))' }}
     >
       <p className="mb-2 font-medium text-foreground">{point.date ?? String(label)}</p>
@@ -116,8 +120,26 @@ export function WakeWindowChart({ data, birthDate }: WakeWindowChartProps) {
     });
   }, [birthDate, data]);
 
+  const { yAxisMax, yAxisTicks } = useMemo(() => {
+    let maxValue = 0;
+    for (const point of chartData) {
+      maxValue = Math.max(
+        maxValue,
+        point.dayWakeWindow ?? 0,
+        point.nightWakeWindow ?? 0,
+        (point.typicalDayWakeMin ?? 0) + (point.typicalDayWakeBand ?? 0)
+      );
+    }
+    // Use coarser ticks for taller ranges so labels stay readable in a 220px chart.
+    const step = maxValue > Y_AXIS_FINE_LIMIT_MINUTES ? 60 : Y_AXIS_STEP_MINUTES;
+    const max = Math.max(Math.ceil(maxValue / step) * step, Y_AXIS_MIN_MAX_MINUTES);
+    const ticks: number[] = [];
+    for (let t = 0; t <= max; t += step) ticks.push(t);
+    return { yAxisMax: max, yAxisTicks: ticks };
+  }, [chartData]);
+
   return (
-    <Card className="rounded-2xl">
+    <Card className="rounded-lg">
       <CardHeader>
         <CardTitle className="text-lg">Average Wake Windows</CardTitle>
       </CardHeader>
@@ -133,7 +155,8 @@ export function WakeWindowChart({ data, birthDate }: WakeWindowChartProps) {
             />
             <YAxis
               allowDataOverflow
-              domain={[0, 60 * 3]}
+              domain={[0, yAxisMax]}
+              ticks={yAxisTicks}
               tick={{ fontSize: 12 }}
               className="fill-muted-foreground"
               tickFormatter={formatMinutesToHoursAndMinutes}

@@ -71,7 +71,7 @@ export function SleepChart({ data, birthDate }: SleepChartProps) {
 
     return (
       <div
-        className="rounded-xl border bg-card p-3 shadow-sm"
+        className="rounded-md border bg-card p-3 shadow-sm"
         style={{ borderColor: 'hsl(var(--border))' }}
       >
         <p className="mb-2 font-medium text-foreground">
@@ -116,7 +116,7 @@ export function SleepChart({ data, birthDate }: SleepChartProps) {
   }, [birthDate, data]);
 
   return (
-    <Card className="rounded-2xl">
+    <Card className="rounded-lg">
       <CardHeader>
         <CardTitle className="text-lg">Day vs Night Sleep</CardTitle>
       </CardHeader>
@@ -176,7 +176,7 @@ export function SleepChart({ data, birthDate }: SleepChartProps) {
               name="nightHours"
               stackId="sleep"
               fill="hsl(var(--baby-sleep))"
-              radius={[4, 4, 0, 0]}
+              radius={[2, 2, 0, 0]}
             />
           </ComposedChart>
         </ResponsiveContainer>

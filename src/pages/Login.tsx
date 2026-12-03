@@ -19,7 +19,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <Card className="w-full max-w-md rounded-2xl">
+      <Card className="w-full max-w-md rounded-lg">
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="p-2 bg-primary/10 rounded-full">
@@ -41,7 +41,7 @@ export default function Login() {
 
           <Button
             type="button"
-            className="w-full rounded-xl"
+            className="w-full rounded-md"
             onClick={handleSignIn}
             disabled={isSigningIn}
           >
