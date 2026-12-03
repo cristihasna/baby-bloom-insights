@@ -1,0 +1,27 @@
+{
+  "name": "baby-bloom-insights",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev",
+  "workspaceFolder": "${localWorkspaceFolder}",
+  "initializeCommand": "bash .devcontainer/host-prepare.sh",
+  "remoteUser": "node",
+  // No forwardPorts: docker-compose.yml already publishes the Vite dev server (5173), the Chromium DevTools
+  // relay and sshd on the host's 127.0.0.1, so they work the same with or without VS Code.
+  "postCreateCommand": "bash .devcontainer/postCreate.sh",
+  // Every start: link entries added to the host's ~/.claude since the last start, refresh the git identity.
+  "postStartCommand": {
+    "claude": "bash .devcontainer/link-claude.sh",
+    "git": "bash .devcontainer/git-identity.sh"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "vitest.explorer"
+      ]
+    }
+  }
+}
