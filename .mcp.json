@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "if [ -n \"$CHROME_PATH\" ]; then exec npx -y chrome-devtools-mcp@latest --headless --executablePath=\"$CHROME_PATH\" --chromeArg=--no-sandbox --chromeArg=--remote-debugging-port=9222 --userDataDir=\"$PWD/.chrome-profile\"; else exec npx chrome-devtools-mcp@latest --autoConnect; fi"
+      ],
+      "env": {}
+    }
+  }
+}
