@@ -23,6 +23,9 @@ export function useDateRange(birthDate: string | null) {
       case 'month':
         startDate = subMonths(endDate, 1);
         break;
+      case '3months':
+        startDate = subMonths(endDate, 3);
+        break;
       case 'all':
         startDate = birthDate ? new Date(birthDate) : subMonths(endDate, 3);
         break;
@@ -41,6 +44,7 @@ export function useDateRange(birthDate: string | null) {
     { value: 'week' as const, label: 'Last 7 days' },
     { value: '2weeks' as const, label: 'Last 2 weeks' },
     { value: 'month' as const, label: 'Last month' },
+    { value: '3months' as const, label: 'Last 3 months' },
     { value: 'all' as const, label: 'All data' },
   ], []);
 

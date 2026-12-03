@@ -60,7 +60,7 @@ export interface Settings {
 export interface DateRange {
   startDate: Date;
   endDate: Date;
-  preset: 'week' | '2weeks' | 'month' | 'all' | 'custom';
+  preset: 'week' | '2weeks' | 'month' | '3months' | 'all' | 'custom';
 }
 
 export type OverlayType = 'naps' | 'feedings' | 'wetDiapers' | 'dirtyDiapers' | 'comments' | 'nightIndicator';

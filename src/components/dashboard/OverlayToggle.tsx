@@ -55,7 +55,7 @@ export function OverlayToggle({ activeOverlays, onToggle }: OverlayToggleProps) 
           key={type}
           pressed={activeOverlays.includes(type)}
           onPressedChange={() => onToggle(type)}
-          className={cn('rounded-full gap-2 px-4', colorClass)}
+          className={cn('rounded-md gap-2 px-4', colorClass)}
           aria-label={`Toggle ${label}`}
         >
           <Icon className="h-4 w-4" />

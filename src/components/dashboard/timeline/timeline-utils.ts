@@ -1,4 +1,4 @@
-import { addDays, differenceInMinutes, differenceInWeeks, format, parseISO } from 'date-fns';
+import { addDays, addMonths, differenceInCalendarDays, differenceInMinutes, differenceInMonths, differenceInWeeks, format, parseISO } from 'date-fns';
 import { DaySummary, OverlayType } from '@/types/baby-log';
 
 export const HOUR_COLUMN_MIN_WIDTH = 48;
@@ -118,8 +118,22 @@ export function preprocessTimelineData(data: DaySummary[]) {
 
 export function getWeekLabel(dateStr: string, birthDate: string | null) {
   if (!birthDate) return null;
-  const weeks = differenceInWeeks(parseISO(dateStr), parseISO(birthDate));
-  return weeks >= 0 ? `Week ${weeks + 1}` : null;
+  const birth = parseISO(birthDate);
+  const date = parseISO(dateStr);
+  if (date < birth) return null;
+
+  const totalMonths = differenceInMonths(date, birth);
+  if (totalMonths < 6) {
+    return `Week ${differenceInWeeks(date, birth) + 1}`;
+  }
+
+  const monthStart = addMonths(birth, totalMonths);
+  const week = Math.floor(differenceInCalendarDays(date, monthStart) / 7) + 1;
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+
+  if (years === 0) return `${months}m W${week}`;
+  return `${years}y ${months}m W${week}`;
 }
 
 export function getWeekGroups(processedData: DaySummary[], birthDate: string | null): TimelineWeekGroup[] {

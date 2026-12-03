@@ -45,7 +45,7 @@ export function FeedingBar({
             !shouldFadeEnd && !shouldFadeStart && 'bg-baby-feeding/80',
           )}
           style={{
-            left,
+            left: `min(${left}, calc(100% - 4px))`,
             width: `max(${width}, 4px)`,
             ...backgroundStyle,
           }}

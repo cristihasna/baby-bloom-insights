@@ -26,7 +26,7 @@ export function FeedingChart({ data }: FeedingChartProps) {
   }, [data]);
 
   return (
-    <Card className="rounded-2xl">
+    <Card className="rounded-lg">
       <CardHeader>
         <CardTitle className="text-lg">Feeding Frequency</CardTitle>
       </CardHeader>
@@ -49,7 +49,7 @@ export function FeedingChart({ data }: FeedingChartProps) {
               contentStyle={{
                 backgroundColor: 'hsl(var(--card))',
                 border: '1px solid hsl(var(--border))',
-                borderRadius: '0.75rem',
+                borderRadius: '0.375rem',
               }}
               formatter={(value: number, name: string) => [
                 name === 'sessions' ? `${value} sessions` : `${value} min avg`,
@@ -59,7 +59,7 @@ export function FeedingChart({ data }: FeedingChartProps) {
             <Bar
               dataKey="sessions"
               fill="hsl(var(--baby-feeding))"
-              radius={[4, 4, 0, 0]}
+              radius={[2, 2, 0, 0]}
             />
           </BarChart>
         </ResponsiveContainer>

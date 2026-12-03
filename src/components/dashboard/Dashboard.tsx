@@ -122,7 +122,7 @@ export function Dashboard() {
             <Button
               type="button"
               variant="outline"
-              className="rounded-full"
+              className="rounded-md"
               onClick={signOut}
             >
               <LogOut className="h-4 w-4" />
@@ -134,7 +134,7 @@ export function Dashboard() {
 
       <main className="container px-4 py-6 space-y-6">
         {logsQuery.isLoading && (
-          <Card className="rounded-2xl">
+          <Card className="rounded-lg">
             <CardContent className="py-6">
               <p className="text-sm text-muted-foreground text-center">
                 Loading authenticated logs...
@@ -144,7 +144,7 @@ export function Dashboard() {
         )}
 
         {logsQuery.isError && (
-          <Card className="rounded-2xl border-destructive/30">
+          <Card className="rounded-lg border-destructive/30">
             <CardContent className="py-6 space-y-4">
               <p className="text-sm text-destructive text-center">
                 Failed to load logs from API. Check your authentication settings.
@@ -159,7 +159,7 @@ export function Dashboard() {
         )}
 
         {!logsQuery.isLoading && !logsQuery.isError && data.length === 0 && (
-          <Card className="rounded-2xl">
+          <Card className="rounded-lg">
             <CardContent className="py-6">
               <p className="text-sm text-muted-foreground text-center">
                 No logs were returned for this date range.
@@ -169,7 +169,7 @@ export function Dashboard() {
         )}
 
         {/* Date Range & Overlay Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <DateRangeSelector
             dateRange={dateRange}
             presetOptions={presetOptions}
@@ -181,7 +181,7 @@ export function Dashboard() {
 
         {/* Birth date prompt */}
         {!settings.birthDate && (
-          <Card className="rounded-2xl bg-primary/5 border-primary/20">
+          <Card className="rounded-lg bg-primary/5 border-primary/20">
             <CardContent className="py-4">
               <p className="text-sm text-center">
                 💡 Set your baby's birth date in{' '}
@@ -196,7 +196,7 @@ export function Dashboard() {
         <InsightsCards data={data} />
 
         {/* Daily Timeline */}
-        <Card className="rounded-2xl">
+        <Card className="rounded-lg">
           <CardHeader>
             <CardTitle className="text-lg">Daily Timeline</CardTitle>
           </CardHeader>

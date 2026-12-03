@@ -20,7 +20,7 @@ export function DiaperChart({ data }: DiaperChartProps) {
   }, [data]);
 
   return (
-    <Card className="rounded-2xl">
+    <Card className="rounded-lg">
       <CardHeader>
         <CardTitle className="text-lg">Diaper Changes</CardTitle>
       </CardHeader>
@@ -39,7 +39,7 @@ export function DiaperChart({ data }: DiaperChartProps) {
               contentStyle={{
                 backgroundColor: 'hsl(var(--card))',
                 border: '1px solid hsl(var(--border))',
-                borderRadius: '0.75rem',
+                borderRadius: '0.375rem',
               }}
               formatter={(value: number, name: string) => {
                 if (name === 'mixed') return [value, 'Mixed'];
@@ -55,7 +55,7 @@ export function DiaperChart({ data }: DiaperChartProps) {
             <Legend />
             <Bar dataKey="mixed" name="Mixed" stackId="a" fill="hsl(var(--baby-mint))" radius={[0, 0, 0, 0]} />
             <Bar dataKey="wet" name="Wet" stackId="a" fill="hsl(var(--baby-wet))" radius={[0, 0, 0, 0]} />
-            <Bar dataKey="dirty" name="Dirty" stackId="a" fill="hsl(var(--baby-dirty))" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="dirty" name="Dirty" stackId="a" fill="hsl(var(--baby-dirty))" radius={[2, 2, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </CardContent>
