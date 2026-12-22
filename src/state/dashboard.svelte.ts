@@ -77,13 +77,18 @@ export class Dashboard {
     const newest = newestLogged(this.range.rows)?.num;
     this.today = todayNumber();
     await this.logs.refresh(this.today);
-    if (this.logs.failed) return;
+    if (this.logs.failed) {
+      // Days that are already here can still be shown.
+      const [from] = rangeBounds(this.requested, this.today, this.historyStart);
+      if (this.waiting && from >= this.logs.loadedFrom) await this.show(this.requested);
+      return;
+    }
     if (!this.ready || this.waiting) {
       await this.show(this.requested);
     } else {
       // Follow the newest day, unless the viewer was looking at another one or picked one meanwhile.
       const latest = newestLogged(this.range.rows)?.num;
-      if (this.selection.selected === selected && selected.num === newest && latest !== undefined && latest !== newest) this.selection.pick(latest);
+      if (!this.selection.pending && this.selection.selected === selected && selected.num === newest && latest !== undefined && latest !== newest) this.selection.pick(latest);
     }
     if (this.ready) await this.loadHistory();
   }

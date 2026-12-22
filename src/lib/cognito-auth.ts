@@ -1,5 +1,5 @@
 import { cognitoEnv } from '@/lib/env';
-import { type CognitoSession, getTokenExpiry } from '@/lib/cognito-session';
+import { type CognitoSession, getTokenExpiry, loadStoredSession } from '@/lib/cognito-session';
 
 export type HostedUIProvider = 'Google' | 'COGNITO';
 
@@ -212,7 +212,8 @@ export async function completeCognitoHostedUISignIn(): Promise<CognitoSession | 
   // it must not replace or end the current session.
   if (!sessionStorage.getItem(STATE_STORAGE_KEY)) {
     cleanupCallbackUrl();
-    return null;
+    if (loadStoredSession()) return null;
+    throw new Error('Sign-in was not finished. Please try again.');
   }
 
   try {

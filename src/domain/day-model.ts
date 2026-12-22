@@ -254,8 +254,11 @@ export function buildModel(data: DaySummary[], settings: Settings, today: number
     const status = isEmpty ? 'empty' : num >= today || knownUntil < DAY || !active ? 'partial' : 'complete';
 
     // A night whose last logged stretch ended before midnight hasn't had its morning logged.
-    // Before the usual end of today's night, the last waking may not be the morning yet.
-    const asleep = num === today && night !== null && !naps.length && known < start + windowUp && night.end < start + windowUp - 120;
+    // Well before the end of today's night, going by Settings or by this baby's own mornings, the last waking may
+    // not be the morning yet.
+    const ups = days.slice(-USUAL_DAYS).flatMap((d) => (d.up === null ? [] : [d.up]));
+    const early = Math.min(windowUp - 120, ups.length >= USUAL_MIN ? mean(ups)! - 60 : Infinity);
+    const asleep = num === today && night !== null && !naps.length && known < start + windowUp && night.end < start + early;
     const up = night && night.end > start && !asleep ? night.end - start : null;
     const bed = nextNight ? nextNight.start - start : null;
 

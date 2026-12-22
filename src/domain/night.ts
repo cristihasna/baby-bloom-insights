@@ -66,7 +66,9 @@ export function findNight(sleeps: Session[], evening: number, settings: Settings
   // The newest sleep has no next one yet, so it is compared with the last gap before bedtime.
   const waking = (i: number, further: number) => gap(i) <= NEAR && (further < 0 || gap(i) < gap(further) * 0.75);
   while (first < last && length(first) <= SHORT && gap(first) >= NEAR && sleeps[first].start < from + 120) first++;
-  while (first > 0 && waking(first - 1, first - 2) && length(first - 1) >= SHORT && sleeps[first - 1].start >= from - 240) first--;
+  // Two wakings in a row are alike, so look past a gap that may be one for the time awake before bed.
+  const before = (i: number) => (i > 0 && gap(i) <= NEAR && gap(i - 1) >= 2 * NEAR ? i - 1 : i);
+  while (first > 0 && waking(first - 1, before(first - 2)) && length(first - 1) >= SHORT && sleeps[first - 1].start >= from - 240) first--;
   while (last + 1 < sleeps.length && waking(last, last + 2 < sleeps.length ? last + 1 : first - 1) && sleeps[last + 1].start < to + 60) last++;
   return sleeps.slice(first, last + 1);
 }

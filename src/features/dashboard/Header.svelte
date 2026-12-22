@@ -1,13 +1,12 @@
 <script lang="ts">
   import { dayNumber, isoDate, longDate, parts } from '@/domain/dates';
-  import { PRESETS } from '@/domain/range';
+  import { PRESETS, rangeBounds } from '@/domain/range';
   import type { Dashboard } from '@/state/dashboard.svelte';
   import Icon from './Icon.svelte';
 
   const { view, wide, onsettings }: { view: Dashboard; wide: boolean; onsettings: () => void } = $props();
 
   let picking = $state(false);
-  const rows = $derived(view.range.rows);
 
   // What the fields say. While someone types, that can be a date they don't mean yet, so it is applied only
   // when the two make sense together, and the fields are never changed under their hands.
@@ -21,8 +20,10 @@
 
   function toggle() {
     picking = !picking;
-    from = isoDate(rows.length ? rows[0].num : view.today);
-    to = isoDate(rows.length ? rows[rows.length - 1].num : view.today);
+    // The range asked for, which may still be loading.
+    const [first, last] = rangeBounds(view.requested, view.today, view.historyStart);
+    from = isoDate(Math.max(first, view.earliest));
+    to = isoDate(last);
   }
 
   function change(edge: 'from' | 'to', { value }: HTMLInputElement) {

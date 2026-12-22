@@ -101,6 +101,28 @@ describe('loading', () => {
     expect(view.range.rows.at(-1)!.num).toBe(today + 1);
     expect(requests.at(-1)).toBe('2025-04-13..2025-04-21');
   });
+  it('keeps a tap made while a new day loads', async () => {
+    vi.setSystemTime(new Date('2025-04-19T20:00:00'));
+    const { view } = setup();
+    await view.start();
+    vi.setSystemTime(new Date(`${TODAY}T09:00:00`));
+    const resumed = view.resume();
+    view.open(today - 4, null);
+    await resumed;
+    vi.advanceTimersByTime(SETTLE_MS);
+    expect(view.day?.num).toBe(today - 4);
+  });
+  it('shows loaded days after midnight even without a connection', async () => {
+    let down = false;
+    const { view, logs } = setup(() => {
+      if (down) throw new Error('offline');
+    });
+    await view.start();
+    down = true;
+    vi.setSystemTime(new Date('2025-04-21T00:10:00'));
+    await view.show({ preset: 'month' });
+    expect([view.range.n, view.waiting, logs.failed]).toEqual([30, false, true]);
+  });
   it('leaves no gap when the tab returns weeks later', async () => {
     const { view, requests } = setup();
     await view.start();
@@ -219,6 +241,14 @@ describe('auth', () => {
     expect(auth.token()).toBe('mine');
     expect(location.search + location.hash).toBe('');
   });
+});
+
+it('says when a sign-in was not finished', async () => {
+  sessionStorage.clear();
+  history.replaceState(null, '', '/?code=x&state=y');
+  const auth = new Auth();
+  await auth.start();
+  expect([auth.status, auth.error]).toEqual(['signed-out', 'Sign-in was not finished. Please try again.']);
 });
 
 it('ignores broken stored settings', () => {

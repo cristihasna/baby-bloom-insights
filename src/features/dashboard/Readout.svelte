@@ -53,6 +53,13 @@
     height: 92px;
   }
 
+  /* Narrow phones wrap one more line. */
+  @media (max-width: 374px) {
+    .readout {
+      height: 150px;
+    }
+  }
+
   .big .small {
     -webkit-line-clamp: 2;
     line-clamp: 2;

@@ -78,6 +78,9 @@ describe('finding the night', () => {
   it('takes an early first stretch that ends before the night hours', () => {
     expect(night(['18:45-20:40', '21:10-06:30'], [])).toMatchObject({ bed: at(18, 45), naps: [0, 0], wakeups: 1 });
   });
+  it('takes an early bedtime followed by two similar wakings', () => {
+    expect(night(['09:30-11:00', '14:00-15:30', '18:30-19:35', '20:00-21:05', '21:30-06:45'], [])).toEqual({ bed: at(18, 30), up: at(6, 45), naps: [2, 0], wakeups: 2 });
+  });
   it('treats a 19:10 catnap as a nap', () => {
     expect(night(['19:10-19:40', '20:50-07:00'], [])).toMatchObject({ bed: at(20, 50), naps: [1, 0] });
     const early = { ...SETTINGS, nightStartHour: 19, nightEndHour: 7 };
@@ -133,6 +136,11 @@ describe('a night still going on', () => {
   it('does not call the last waking the morning', () => {
     const d = model([...asleep, apiDay(D3, { diapers: [['02:20', 'WET']] })], D3);
     expect(d(D3)).toMatchObject({ up: null, wakeups: null, knownUntil: at(2, 20) });
+  });
+  it("accepts this baby's usual early morning", () => {
+    const dates = ['2025-01-06', '2025-01-07', '2025-01-08', '2025-01-09', D1, D2];
+    const d = model([...dates.map((date) => apiDay(date, { sleeps: ['12:00-13:30', '19:15-05:45'] })), apiDay(D3, { feeds: ['06:00-06:10'] })], D3);
+    expect(d(D3)).toMatchObject({ up: at(5, 45), nightFeeds: 0 });
   });
   it('accepts an early morning once the day has begun', () => {
     expect(model([...asleep, apiDay(D3, { feeds: ['08:30-08:40'] })], D3)(D3).up).toBe(at(2, 10));

@@ -27,4 +27,8 @@
     padding: 12px 4px;
     font-weight: 600;
   }
+
+  a:focus-visible {
+    outline-offset: -3px;
+  }
 </style>

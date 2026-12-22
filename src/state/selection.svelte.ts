@@ -17,7 +17,8 @@ export const SETTLE_MS = 430;
 export class Selection {
   selected = $state.raw<Target>({ num: 0, event: null });
   peek = $state.raw<Target | null>(null);
-  private pending: Target | null = null;
+  /** A tap that hasn't settled yet. */
+  pending: Target | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   get target(): Target {

@@ -21,8 +21,8 @@
   let fabric = $state.raw<Fabric | null>(null);
   let width = $state(0);
   const drag = new SidewaysDrag();
-  /** Where the mouse was when it last chose a row. */
-  let anchor: number | null = null;
+  /** Where the mouse was when it last chose a row, and which day that was. */
+  let anchor: { y: number; num: number } | null = null;
 
   const spec = $derived(width && view.range.n ? blanketSpec(view.range, view.settings.hidden, width, view.birth) : null);
   const lastNum = $derived(view.range.rows.at(-1)?.num ?? 0);
@@ -66,9 +66,10 @@
     const hit = fabric.hit(e.clientX - box.left, y);
     // Opening a row moves it from under the mouse. Until the mouse moves up or down, it still means that row.
     const { day } = view.shown;
-    if (anchor !== null && day && Math.abs(y - anchor) <= STILL) return { ...hit, day };
-    if (anchor !== null || (e instanceof PointerEvent && e.type === 'pointermove' && e.pointerType !== 'touch')) anchor = y;
-    return { ...hit, day: spec.rows[hit.row] };
+    if (anchor && day?.num === anchor.num && Math.abs(y - anchor.y) <= STILL) return { ...hit, day };
+    const under = spec.rows[hit.row];
+    if (anchor || (e instanceof PointerEvent && e.type === 'pointermove' && e.pointerType !== 'touch')) anchor = { y, num: under.num };
+    return { ...hit, day: under };
   }
 
   function press(e: PointerEvent) {
