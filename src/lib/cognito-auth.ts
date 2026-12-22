@@ -1,5 +1,5 @@
 import { cognitoEnv } from '@/lib/env';
-import { CognitoSession, getTokenExpiry } from '@/lib/cognito-session';
+import { type CognitoSession, getTokenExpiry } from '@/lib/cognito-session';
 
 export type HostedUIProvider = 'Google' | 'COGNITO';
 

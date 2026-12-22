@@ -1,0 +1,145 @@
+/* Canvas drawing uses the same colours from src/knit/palette.ts. */
+:root {
+  --felt: #17493f;
+  --felt-dark: #123a32;
+  --cream: #f7ebcb;
+  --cloth: #f4dfa8;
+  --stitch: #8fb0a2;
+  --accent: #ff7a62;
+  --label: #fbfaf4;
+  --thread: #d23f2c;
+  --ink: #1d2a54;
+  --body: 'Atkinson Hyperlegible Next Variable', sans-serif;
+  --display: 'Rokkitt Variable', serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--felt);
+  color: var(--cream);
+  font: 16px/1.4 var(--body);
+}
+
+h1,
+h2,
+h3,
+.figure {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+p,
+dl,
+dd,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: var(--cloth);
+}
+
+a:hover {
+  color: #fff;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+
+.text-button {
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 10px;
+  border: 2px dashed var(--stitch);
+  border-radius: 0;
+  background: var(--felt-dark);
+}
+
+.primary {
+  min-height: 48px;
+  padding: 0 22px;
+  background: var(--label);
+  color: var(--ink);
+  font-weight: 700;
+  outline: 2px dashed var(--thread);
+  outline-offset: -6px;
+}
+
+.primary:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--cream);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

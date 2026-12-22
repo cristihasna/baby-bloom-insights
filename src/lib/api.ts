@@ -1,5 +1,5 @@
 import { apiEnv } from '@/lib/env';
-import { DaySummary } from '@/types/baby-log';
+import type { DaySummary } from '@/types/baby-log';
 
 interface ApiRequestOptions extends RequestInit {
   accessToken?: string;
@@ -12,6 +12,16 @@ interface ApiResponse<T> {
 function joinApiUrl(path: string): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   return `${apiEnv.baseUrl}${normalizedPath}`;
+}
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    path: string,
+  ) {
+    super(`[api] Request failed (${status}) for ${path}`);
+    this.name = 'ApiError';
+  }
 }
 
 export async function apiFetch(path: string, options: ApiRequestOptions = {}) {
@@ -33,7 +43,7 @@ export async function apiFetch(path: string, options: ApiRequestOptions = {}) {
   });
 
   if (!response.ok) {
-    throw new Error(`[api] Request failed (${response.status}) for ${path}`);
+    throw new ApiError(response.status, path);
   }
 
   return response;

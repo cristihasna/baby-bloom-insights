@@ -1,31 +1,13 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
-import { componentTagger } from "lovable-tagger";
+import { fileURLToPath } from 'node:url';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { defineConfig } from 'vite';
 
-// https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
-  const base = process.env.BASE_PATH ?? "/";
-
-  return {
-    base,
-    server: {
-      host: "::",
-      port: 5173,
-      strictPort: true,
-      hmr: {
-        overlay: false,
-      },
-    },
-    preview: {
-      port: 5173,
-      strictPort: true,
-    },
-    plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
-    resolve: {
-      alias: {
-        "@": path.resolve(__dirname, "./src"),
-      },
-    },
-  };
+export default defineConfig({
+  // The Pages workflow sets BASE_PATH to /<repository>/.
+  base: process.env.BASE_PATH ?? '/',
+  // Port 5173 is fixed: the devcontainer publishes it and the local Cognito redirect points at it.
+  server: { host: '::', port: 5173, strictPort: true },
+  preview: { port: 5173, strictPort: true },
+  plugins: [svelte()],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 });

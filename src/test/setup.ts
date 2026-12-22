@@ -1,44 +1,23 @@
-import "@testing-library/jest-dom/vitest";
+import '@testing-library/jest-dom/vitest';
 
-Object.defineProperty(window, "matchMedia", {
-  writable: true,
-  value: (query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => {},
-  }),
-});
-
-class MockIntersectionObserver {
-  readonly root = null;
-  readonly rootMargin = "";
-  readonly thresholds = [];
-
-  disconnect() {}
+// jsdom has no layout, canvas or <dialog>. These stubs let components mount; drawing is tested in a browser.
+class Observer {
   observe() {}
+  unobserve() {}
+  disconnect() {}
   takeRecords() {
     return [];
   }
-  unobserve() {}
 }
 
-Object.defineProperty(window, "IntersectionObserver", {
-  writable: true,
-  value: MockIntersectionObserver,
+Object.assign(window, { IntersectionObserver: Observer, ResizeObserver: Observer });
+Object.assign(window, {
+  matchMedia: (media: string) => ({ media, matches: false, addEventListener() {}, removeEventListener() {} }),
 });
-
-class MockResizeObserver {
-  disconnect() {}
-  observe() {}
-  unobserve() {}
-}
-
-Object.defineProperty(window, "ResizeObserver", {
-  writable: true,
-  value: MockResizeObserver,
-});
+HTMLCanvasElement.prototype.getContext = () => null;
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+};
