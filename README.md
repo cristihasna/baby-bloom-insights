@@ -4,7 +4,7 @@ A dashboard for a baby's sleeps, feeds, diapers and weight. Each day is one row 
 
 ## Run it
 
-Needs Node 22.
+Needs Node 24.
 
 ```sh
 cp .env.example .env.local   # then fill in the values
