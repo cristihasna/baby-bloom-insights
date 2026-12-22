@@ -9,16 +9,16 @@ export const PRESETS: Array<{ value: Preset; label: string }> = [
   { value: 'all', label: 'All' },
 ];
 
-/** Days in each preset, today included. The blanket's stitch sizes and labels depend on these numbers. */
+/** Days in each preset, ending yesterday. The blanket's stitch sizes and labels depend on these numbers. */
 export const PRESET_DAYS: Record<Exclude<Preset, 'all'>, number> = { week: 7, '2weeks': 14, month: 30, '3months': 91 };
 
 export type RangeChoice = { preset: Preset } | { preset: 'custom'; from: number; to: number };
 
-/** First and last day number of a choice. `earliest` is where "All" begins. */
-export function rangeBounds(choice: RangeChoice, today: number, earliest: number): [number, number] {
-  if (choice.preset === 'custom') return [Math.min(choice.from, choice.to), Math.min(today, Math.max(choice.from, choice.to))];
-  if (choice.preset === 'all') return [Math.min(earliest, today), today];
-  return [today - PRESET_DAYS[choice.preset] + 1, today];
+/** First and last day number of a choice. `last` is the newest day shown, `earliest` is where "All" begins. */
+export function rangeBounds(choice: RangeChoice, last: number, earliest: number): [number, number] {
+  if (choice.preset === 'custom') return [Math.min(choice.from, choice.to), Math.min(last, Math.max(choice.from, choice.to))];
+  if (choice.preset === 'all') return [Math.min(earliest, last), last];
+  return [last - PRESET_DAYS[choice.preset] + 1, last];
 }
 
 /**
@@ -39,8 +39,8 @@ export interface DayRange {
 }
 
 /** The part of the model in a range. "All" begins at `earliest`. Days before the first logged one are left out. */
-export function selectRange(model: Model, choice: RangeChoice, today: number, earliest = model.first): DayRange {
-  const [from, to] = rangeBounds(choice, today, earliest);
+export function selectRange(model: Model, choice: RangeChoice, last: number, earliest = model.first): DayRange {
+  const [from, to] = rangeBounds(choice, last, earliest);
   const rows = model.days.slice(Math.max(0, from - model.first), Math.max(0, to - model.first + 1));
   const n = rows.length;
   const start = Math.max(0, from - model.first);

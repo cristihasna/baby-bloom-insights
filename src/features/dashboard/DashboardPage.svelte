@@ -36,7 +36,7 @@
 
   const explain = $derived.by(() => {
     const { n, rows } = range;
-    const how = `${n <= 14 ? 'Each stripe is one day' : 'Each thin row is one day'}, newest on top. ${wide ? 'Move over a row to stretch it open.' : 'Tap a row to stretch it open.'}`;
+    const how = `${n <= 14 ? 'Each stripe is one day' : 'Each thin row is one day'}, newest on top. ${wide ? 'Move over a row to stretch it open.' : 'Tap a row to stretch it open.'} Today appears once it’s over.`;
     if (n <= 14) return how;
     const date = (num: number) => `${dayMonth(num)} ${parts(num).year}`;
     return `${how} ${n} days, ${date(rows[0].num)} to ${date(rows[n - 1].num)}.`;

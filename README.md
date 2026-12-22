@@ -48,6 +48,7 @@ Rules worth knowing before changing something:
 - **The night is found from the sleeps**, using the night hours in Settings as a hint. See `findNight` in `night.ts`.
 - **A night logged as one block counts as "wake-ups not logged", not zero**, because the log can't tell which it was. `hasWakings` in `night.ts` is the only place that decides this.
 - **Unknown is `null`, never 0.** Averages skip it and the page shows a dash.
-- **Averages, comparisons and records of daily totals use finished days only.** Counts include today.
+- **Averages, comparisons and records of daily totals use finished days only.**
+- **Today is never shown**, because its data is incomplete. Every range ends yesterday (`yesterday` in `dashboard.svelte.ts`). Today's logs are still loaded, because last night ends in them.
 
 This repository is public. Test data in `src/test/fixtures.ts` is invented, so keep real logs out.

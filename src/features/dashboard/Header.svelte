@@ -14,14 +14,14 @@
   let to = $state('');
   const problem = $derived.by(() => {
     const [a, b] = [dayNumber(from), dayNumber(to)];
-    if (Math.min(a, b) < view.earliest || Math.max(a, b) > view.today) return `Pick dates from ${longDate(view.earliest)} ${parts(view.earliest).year} to today.`;
+    if (Math.min(a, b) < view.earliest || Math.max(a, b) > view.yesterday) return `Pick dates from ${longDate(view.earliest)} ${parts(view.earliest).year} to yesterday.`;
     return a > b ? 'The first date is after the last one.' : '';
   });
 
   function toggle() {
     picking = !picking;
     // The range asked for, which may still be loading.
-    const [first, last] = rangeBounds(view.requested, view.today, view.historyStart);
+    const [first, last] = rangeBounds(view.requested, view.yesterday, view.historyStart);
     from = isoDate(Math.max(first, view.earliest));
     to = isoDate(last);
   }
@@ -53,8 +53,8 @@
 </header>
 {#if picking}
   <div class="dates">
-    <label>From<input class="field" type="date" value={from} min={isoDate(view.earliest)} max={isoDate(view.today)} onchange={(e) => change('from', e.currentTarget)} /></label>
-    <label>To<input class="field" type="date" value={to} min={isoDate(view.earliest)} max={isoDate(view.today)} onchange={(e) => change('to', e.currentTarget)} /></label>
+    <label>From<input class="field" type="date" value={from} min={isoDate(view.earliest)} max={isoDate(view.yesterday)} onchange={(e) => change('from', e.currentTarget)} /></label>
+    <label>To<input class="field" type="date" value={to} min={isoDate(view.earliest)} max={isoDate(view.yesterday)} onchange={(e) => change('to', e.currentTarget)} /></label>
     <p role="status">{problem}</p>
   </div>
 {/if}

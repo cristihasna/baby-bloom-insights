@@ -38,14 +38,14 @@ describe('loading', () => {
   it('loads the week with its lookback, then the rest since birth', async () => {
     const { view, logs, requests } = setup();
     await view.start();
-    expect(requests).toEqual(['2025-03-13..2025-04-20', '2024-03-10..2025-03-12']);
+    expect(requests).toEqual(['2025-03-12..2025-04-20', '2024-03-10..2025-03-11']);
     expect(logs.loadedFrom).toBe(dayNumber(BIRTH));
     expect(view.model.days).toHaveLength(407);
   });
   it('stops at three months without a birth date and loads older days when asked', async () => {
     const { view, requests } = setup(undefined, null);
     await view.start();
-    expect(requests.at(-1)).toBe('2025-01-20..2025-03-12');
+    expect(requests.at(-1)).toBe('2025-01-19..2025-03-11');
     await view.show({ preset: 'custom', from: dayNumber('2024-12-01'), to: dayNumber('2024-12-10') });
     expect(requests).toHaveLength(3);
     expect(view.range.n).toBe(10);
@@ -71,7 +71,7 @@ describe('loading', () => {
     expect([view.range.n, view.waiting, logs.failed]).toEqual([7, true, true]);
     down = false;
     await view.resume();
-    expect([view.range.n, view.waiting, logs.failed]).toEqual([407, false, false]);
+    expect([view.range.n, view.waiting, logs.failed]).toEqual([406, false, false]);
   });
   it('clears a failed refresh on a retry', async () => {
     let down = false;
@@ -98,7 +98,7 @@ describe('loading', () => {
     await view.start();
     vi.setSystemTime(new Date('2025-04-21T00:10:00'));
     await view.show({ preset: 'all' });
-    expect(view.range.rows.at(-1)!.num).toBe(today + 1);
+    expect(view.range.rows.at(-1)!.num).toBe(today);
     expect(requests.at(-1)).toBe('2025-04-13..2025-04-21');
   });
   it('keeps a tap made while a new day loads', async () => {
@@ -133,12 +133,13 @@ describe('loading', () => {
 });
 
 describe('ranges', () => {
-  it.each([['week', 7], ['2weeks', 14], ['month', 30], ['3months', 91], ['all', 407]] as const)('%s has %i days and opens the newest', async (preset, n) => {
+  it.each([['week', 7], ['2weeks', 14], ['month', 30], ['3months', 91], ['all', 406]] as const)('%s has %i days and opens the newest', async (preset, n) => {
     const { view } = setup();
     await view.start();
     await view.show({ preset });
     expect(view.range.n).toBe(n);
-    expect(view.day?.num).toBe(today);
+    expect(view.day?.num).toBe(today - 1);
+    expect(view.range.rows.at(-1)!.num).toBe(today - 1);
   });
   it('means the same "All" whatever was opened before', async () => {
     const { view } = setup(undefined, null);

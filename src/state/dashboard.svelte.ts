@@ -15,6 +15,8 @@ const OLDEST_WITHOUT_BIRTH = 5 * 366;
 export class Dashboard {
   readonly selection = new Selection();
   today = $state(todayNumber());
+  /** The newest day shown. Today isn't finished, so it is loaded, to complete last night, but never shown. */
+  readonly yesterday = $derived(this.today - 1);
   /** The range the viewer asked for. It becomes `choice` once its days are loaded. */
   requested = $state.raw<RangeChoice>({ preset: 'week' });
   choice = $state.raw<RangeChoice>({ preset: 'week' });
@@ -24,11 +26,11 @@ export class Dashboard {
     const date = this.settings.current.birthDate;
     return date ? dayNumber(date) : null;
   });
-  readonly historyStart = $derived(this.birth === null ? this.today - HISTORY_WITHOUT_BIRTH + 1 : Math.min(this.birth, this.today));
+  readonly historyStart = $derived(this.birth === null ? this.yesterday - HISTORY_WITHOUT_BIRTH + 1 : Math.min(this.birth, this.yesterday));
   /** The earliest date that can be picked. */
-  readonly earliest = $derived(this.birth === null ? this.today - OLDEST_WITHOUT_BIRTH : Math.min(this.birth, this.today));
+  readonly earliest = $derived(this.birth === null ? this.yesterday - OLDEST_WITHOUT_BIRTH : Math.min(this.birth, this.yesterday));
   readonly model = $derived.by(() => buildModel(this.logs.days, this.settings.current, this.today));
-  readonly range = $derived.by(() => selectRange(this.model, this.choice, this.today, this.historyStart));
+  readonly range = $derived.by(() => selectRange(this.model, this.choice, this.yesterday, this.historyStart));
   readonly hidden = $derived.by(() => hiddenYarns(this.settings.hidden, this.range.n));
   readonly waiting = $derived(this.requested !== this.choice);
   readonly historyPending = $derived.by(() => this.logs.loading && this.logs.loadedFrom > this.historyStart);
@@ -61,14 +63,14 @@ export class Dashboard {
     this.requested = choice;
     // The page can stay open past midnight.
     if (todayNumber() !== this.today) return this.resume();
-    const [from, to] = rangeBounds(choice, this.today, this.historyStart);
+    const [from, to] = rangeBounds(choice, this.yesterday, this.historyStart);
     if (from < this.logs.loadedFrom) {
       await this.logs.ensure(choice.preset === 'all' ? from : from - lookback(to - from + 1), this.today);
     }
     if (this.requested !== choice || from < this.logs.loadedFrom) return;
     this.choice = choice;
     this.ready = true;
-    this.selection.pick(newestLogged(this.range.rows)?.num ?? this.today);
+    this.selection.pick(newestLogged(this.range.rows)?.num ?? this.yesterday);
   }
 
   /** Called when the viewer returns to the page, perhaps on another day. Also finishes a load that failed. */
@@ -79,7 +81,7 @@ export class Dashboard {
     await this.logs.refresh(this.today);
     if (this.logs.failed) {
       // Days that are already here can still be shown.
-      const [from] = rangeBounds(this.requested, this.today, this.historyStart);
+      const [from] = rangeBounds(this.requested, this.yesterday, this.historyStart);
       if (this.waiting && from >= this.logs.loadedFrom) await this.show(this.requested);
       return;
     }
