@@ -118,7 +118,7 @@ export function drawChart<T>(canvas: HTMLCanvasElement, width: number, spec: Cha
   const Y = (v: number) => (spec.flip ? top + scale(v) * (bottom - top) : bottom - scale(v) * (bottom - top));
   const step = (right - left) / n;
   const X = (i: number) => left + (i + 0.5) * step;
-  const barWidth = step > 8 ? Math.min(46, step * 0.74) : step > 3 ? step * 0.82 : step * 0.96;
+  const barWidth = step > 8 ? Math.min(Math.max(46, step * 0.4), step * 0.74) : step > 3 ? step * 0.82 : step * 0.96;
 
   g.font = `600 12px ${BODY_FONT}`;
   g.textBaseline = 'middle';

@@ -8,6 +8,7 @@
   import BlanketPanel from './BlanketPanel.svelte';
   import { buildSections } from './chart-specs';
   import ChartCard from './ChartCard.svelte';
+  import ChartDialog from './ChartDialog.svelte';
   import DayCard from './DayCard.svelte';
   import Header from './Header.svelte';
   import JumpNav from './JumpNav.svelte';
@@ -26,10 +27,12 @@
   let width = $state(0);
   let blanketHeight = $state(0);
   let settingsOpen = $state(false);
+  let expandedId = $state<string | null>(null);
   const wide = $derived(width >= 900);
   const range = $derived(view.range);
   const day = $derived(view.day);
   const sections = $derived(buildSections(range, view.model, view.birth, view.historyPending));
+  const expanded = $derived(sections.flatMap((s) => s.charts).find((c) => c.id === expandedId));
 
   const explain = $derived.by(() => {
     const { n, rows } = range;
@@ -80,12 +83,12 @@
       </div>
       <Kpis {view} />
       <JumpNav links={[...sections, { id: 'more', title: 'Records' }]} />
-      <p class="hint">Tap any chart to pin a day. The values under each chart, and the blanket, follow it.</p>
+      <p class="hint">Tap any chart to pin a day. The values under each chart, and the blanket, follow it. The arrows beside a title open that chart full size.</p>
       {#each sections as section (section.id)}
         <section id={section.id}>
           <h2>{section.title}</h2>
           <div class="charts">
-            {#each section.charts as chart (chart.id)}<ChartCard {chart} {day} onpick={(num) => view.pick(num)} />{/each}
+            {#each section.charts as chart (chart.id)}<ChartCard {chart} {day} onpick={(num) => view.pick(num)} onexpand={() => (expandedId = chart.id)} />{/each}
           </div>
         </section>
       {/each}
@@ -97,6 +100,7 @@
     <p class="out"><button class="text-button" onclick={() => auth.signOut()}>Sign out</button></p>
   </main>
   {#if settingsOpen}<SettingsDialog {view} onclose={() => (settingsOpen = false)} />{/if}
+  {#if expanded && day}<ChartDialog chart={expanded} {day} onpick={(num) => view.pick(num)} onclose={() => (expandedId = null)} />{/if}
 {/if}
 
 <style>

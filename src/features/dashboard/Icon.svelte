@@ -1,10 +1,10 @@
 <script lang="ts">
-  const PATHS = { back: 'M13 3 6 10l7 7', forward: 'm7 3 7 7-7 7' };
-  const { name }: { name: 'back' | 'forward' | 'calendar' | 'settings' } = $props();
+  const PATHS = { back: 'M13 3 6 10l7 7', forward: 'm7 3 7 7-7 7', expand: 'M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6', close: 'm4 4 12 12M16 4 4 16' };
+  const { name }: { name: keyof typeof PATHS | 'calendar' | 'settings' } = $props();
 </script>
 
-{#if name === 'back' || name === 'forward'}
-  <svg width="20" height="20" viewBox="0 0 20 20" stroke-width="2.6" aria-hidden="true"><path d={PATHS[name]} /></svg>
+{#if name in PATHS}
+  <svg width="20" height="20" viewBox="0 0 20 20" stroke-width="2.6" aria-hidden="true"><path d={PATHS[name as keyof typeof PATHS]} /></svg>
 {:else if name === 'calendar'}
   <svg width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3v4M15.5 3v4" /></svg>
 {:else}

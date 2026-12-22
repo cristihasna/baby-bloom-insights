@@ -6,16 +6,28 @@
   import { fonts } from '@/state/fonts.svelte';
   import type { Chart, StillChart } from './chart-specs';
   import { SidewaysDrag } from './drag';
+  import Icon from './Icon.svelte';
 
-  const { chart, day, onpick }: { chart: Chart | StillChart; day: Day; onpick: (num: number) => void } = $props();
+  interface Props {
+    chart: Chart | StillChart;
+    day: Day;
+    onpick: (num: number) => void;
+    /** Shows a button that opens the chart full size. */
+    onexpand?: () => void;
+    /** Fill the height of the parent instead of the chart's own height. */
+    fill?: boolean;
+  }
+  const { chart, day, onpick, onexpand, fill = false }: Props = $props();
 
   const isStill = (c: Chart | StillChart): c is StillChart => 'still' in c;
   let canvas = $state<HTMLCanvasElement>();
   let width = $state(0);
+  let plotHeight = $state(0);
   let near = $state(false);
   const drag = new SidewaysDrag();
 
   const spec = $derived(chart.spec);
+  const height = $derived(fill ? plotHeight : (spec?.height ?? 0));
   const readings = $derived(isStill(chart) ? chart.legend : chart.readings(day));
   const position = $derived(isStill(chart) || !chart.spec ? null : (day.num - chart.spec.items[0].num + 0.5) / chart.spec.items.length);
 
@@ -28,7 +40,7 @@
   $effect(() => {
     void fonts.ready;
     void devicePixelRatio.current;
-    if (canvas && spec && near && width) drawChart(canvas, width, spec as Parameters<typeof drawChart>[2]);
+    if (canvas && spec && near && width && height) drawChart(canvas, width, { ...spec, height } as Parameters<typeof drawChart>[2]);
   });
 
   function pin(e: MouseEvent & { currentTarget: HTMLElement }) {
@@ -47,30 +59,35 @@
   }
 </script>
 
-<article>
-  <div class="head"><h3>{chart.title}</h3><strong class="figure">{chart.value}</strong></div>
+<article class={{ fill }}>
+  <div class="head">
+    <h3>{chart.title}</h3>
+    <strong class="figure">{chart.value}</strong>
+    {#if onexpand && spec}<button class="icon-button" aria-label="Show {chart.title} full size" onclick={onexpand}><Icon name="expand" /></button>{/if}
+  </div>
   <p>{chart.text}</p>
   {#if spec}
-    <div class="plot" bind:clientWidth={width}>
+    <div class="plot" bind:clientWidth={width} bind:clientHeight={plotHeight} style:min-height="{spec.height}px">
       {#if isStill(chart)}
-        <div role="img" aria-label={chart.alt}><canvas bind:this={canvas} style:height="{spec.height}px"></canvas></div>
+        <div class="drawing" role="img" aria-label={chart.alt}><canvas bind:this={canvas} style:height="{height}px"></canvas></div>
       {:else}
         <button
+          class="drawing"
           aria-label="{chart.title}. Tap to pin a day, or use the left and right arrows."
           onclick={(e) => e.detail && pin(e)}
           onpointerdown={(e) => drag.start(e)}
           onpointermove={(e) => (e.pointerType === 'touch' ? drag.includes(e) : e.buttons) && pin(e)}
           onkeydown={key}
         >
-          <canvas bind:this={canvas} style:height="{spec.height}px"></canvas>
+          <canvas bind:this={canvas} style:height="{height}px"></canvas>
         </button>
         <svg
           width="14"
-          height={spec.height - 14}
+          height={Math.max(0, height - 14)}
           style:left="calc({CHART_PAD.left}px + (100% - {CHART_PAD.left + CHART_PAD.right}px) * {position?.toFixed(5)})"
           aria-hidden="true"
         >
-          <path d="M7 6V{spec.height - 14}" stroke="#1D2A54" stroke-width="1.6" /><circle cx="7" cy="6" r="5" fill="#FF7A62" stroke="#1D2A54" stroke-width="1.5" />
+          <path d="M7 6V{Math.max(6, height - 14)}" stroke="#1D2A54" stroke-width="1.6" /><circle cx="7" cy="6" r="5" fill="#FF7A62" stroke="#1D2A54" stroke-width="1.5" />
         </svg>
       {/if}
     </div>
@@ -96,7 +113,13 @@
   }
 
   h3 {
+    flex: 1;
     font-size: 22px;
+  }
+
+  .head .icon-button {
+    align-self: center;
+    margin: -10px -12px -10px -8px;
   }
 
   strong {
@@ -113,10 +136,27 @@
     position: relative;
   }
 
-  button {
+  .drawing {
     display: block;
     width: 100%;
     touch-action: pan-y;
+  }
+
+  /* The drawing must not hold the plot open, or the plot could not shrink with the window. */
+  .fill,
+  .fill .plot {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .fill .drawing {
+    position: absolute;
+    inset: 0;
+  }
+
+  .fill .head {
+    padding-right: 44px;
   }
 
   canvas {
