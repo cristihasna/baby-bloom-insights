@@ -42,7 +42,7 @@ export function nightWindow(evening: number, settings: Settings): [number, numbe
  * a night. The Settings night hours decide instead:
  *  - a sleep belongs to the night if at least half of it, or an hour of it, lies inside those hours, except
  *    that one starting in the last hour of the night needs half;
- *  - a long sleep just before, or a sleep just after, joins it if the gap is short;
+ *  - a long sleep just before, or a sleep just after, joins it if the gap is short, also compared to the next;
  *  - a short sleep at the start with a longer gap after it is a late nap.
  */
 export function findNight(sleeps: Session[], evening: number, settings: Settings): Session[] {
@@ -62,9 +62,12 @@ export function findNight(sleeps: Session[], evening: number, settings: Settings
 
   const gap = (i: number) => sleeps[i + 1].start - sleeps[i].end;
   const length = (i: number) => sleeps[i].end - sleeps[i].start;
+  // A newborn naps all day with short gaps. Only a gap clearly shorter than the next one out is a night waking.
+  // The newest sleep has no next one yet, so it is compared with the last gap before bedtime.
+  const waking = (i: number, further: number) => gap(i) <= NEAR && (further < 0 || gap(i) < gap(further) * 0.75);
   while (first < last && length(first) <= SHORT && gap(first) >= NEAR && sleeps[first].start < from + 120) first++;
-  while (first > 0 && gap(first - 1) <= NEAR && length(first - 1) >= SHORT && sleeps[first - 1].start >= from - 240) first--;
-  while (last + 1 < sleeps.length && gap(last) <= NEAR && sleeps[last + 1].start < to + 60) last++;
+  while (first > 0 && waking(first - 1, first - 2) && length(first - 1) >= SHORT && sleeps[first - 1].start >= from - 240) first--;
+  while (last + 1 < sleeps.length && waking(last, last + 2 < sleeps.length ? last + 1 : first - 1) && sleeps[last + 1].start < to + 60) last++;
   return sleeps.slice(first, last + 1);
 }
 

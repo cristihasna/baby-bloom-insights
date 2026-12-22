@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { dayNumber, isoDate } from '@/domain/dates';
+  import { dayNumber, isoDate, longDate, parts } from '@/domain/dates';
   import { PRESETS } from '@/domain/range';
   import type { Dashboard } from '@/state/dashboard.svelte';
   import Icon from './Icon.svelte';
@@ -8,21 +8,35 @@
 
   let picking = $state(false);
   const rows = $derived(view.range.rows);
-  const from = $derived(rows.length ? rows[0].num : view.today);
-  const to = $derived(rows.length ? rows[rows.length - 1].num : view.today);
 
-  function change(edge: 'from' | 'to', input: HTMLInputElement) {
-    const num = input.value ? dayNumber(input.value) : NaN;
-    // Half-typed years are valid dates too, so ignore anything out of bounds.
-    if (!(num >= view.earliest && num <= view.today)) return;
-    void view.show({ preset: 'custom', from: edge === 'from' ? num : from, to: edge === 'to' ? num : to });
+  // What the fields say. While someone types, that can be a date they don't mean yet, so it is applied only
+  // when the two make sense together, and the fields are never changed under their hands.
+  let from = $state('');
+  let to = $state('');
+  const problem = $derived.by(() => {
+    const [a, b] = [dayNumber(from), dayNumber(to)];
+    if (Math.min(a, b) < view.earliest || Math.max(a, b) > view.today) return `Pick dates from ${longDate(view.earliest)} ${parts(view.earliest).year} to today.`;
+    return a > b ? 'The first date is after the last one.' : '';
+  });
+
+  function toggle() {
+    picking = !picking;
+    from = isoDate(rows.length ? rows[0].num : view.today);
+    to = isoDate(rows.length ? rows[rows.length - 1].num : view.today);
+  }
+
+  function change(edge: 'from' | 'to', { value }: HTMLInputElement) {
+    if (!value) return;
+    if (edge === 'from') from = value;
+    else to = value;
+    if (!problem) void view.show({ preset: 'custom', from: dayNumber(from), to: dayNumber(to) });
   }
 </script>
 
 <header>
   <h1>Baby log</h1>
   <div class={['icons', { wide }]}>
-    <button class="icon-button" aria-label="Pick dates" aria-expanded={picking} onclick={() => (picking = !picking)}><Icon name="calendar" /></button>
+    <button class="icon-button" aria-label="Pick dates" aria-expanded={picking} onclick={toggle}><Icon name="calendar" /></button>
     <button class="icon-button" aria-label="Settings" onclick={onsettings}><Icon name="settings" /></button>
   </div>
   <nav aria-label="Date range">
@@ -38,8 +52,9 @@
 </header>
 {#if picking}
   <div class="dates">
-    <label>From<input class="field" type="date" value={isoDate(from)} min={isoDate(view.earliest)} max={isoDate(view.today)} onchange={(e) => change('from', e.currentTarget)} /></label>
-    <label>To<input class="field" type="date" value={isoDate(to)} min={isoDate(view.earliest)} max={isoDate(view.today)} onchange={(e) => change('to', e.currentTarget)} /></label>
+    <label>From<input class="field" type="date" value={from} min={isoDate(view.earliest)} max={isoDate(view.today)} onchange={(e) => change('from', e.currentTarget)} /></label>
+    <label>To<input class="field" type="date" value={to} min={isoDate(view.earliest)} max={isoDate(view.today)} onchange={(e) => change('to', e.currentTarget)} /></label>
+    <p role="status">{problem}</p>
   </div>
 {/if}
 
@@ -94,6 +109,14 @@
     flex-wrap: wrap;
     gap: 12px;
     padding: 8px 16px 12px;
+  }
+
+  .dates p {
+    flex-basis: 100%;
+  }
+
+  .dates p:empty {
+    display: none;
   }
 
   label {

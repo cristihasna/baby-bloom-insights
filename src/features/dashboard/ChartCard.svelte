@@ -1,9 +1,11 @@
 <script lang="ts">
+  import { devicePixelRatio } from 'svelte/reactivity/window';
   import { dayMonth, weekdayShort } from '@/domain/dates';
   import type { Day } from '@/domain/day-model';
   import { CHART_PAD, drawChart } from '@/knit/chart';
   import { fonts } from '@/state/fonts.svelte';
   import type { Chart, StillChart } from './chart-specs';
+  import { SidewaysDrag } from './drag';
 
   const { chart, day, onpick }: { chart: Chart | StillChart; day: Day; onpick: (num: number) => void } = $props();
 
@@ -11,6 +13,7 @@
   let canvas = $state<HTMLCanvasElement>();
   let width = $state(0);
   let near = $state(false);
+  const drag = new SidewaysDrag();
 
   const spec = $derived(chart.spec);
   const readings = $derived(isStill(chart) ? chart.legend : chart.readings(day));
@@ -24,6 +27,7 @@
   });
   $effect(() => {
     void fonts.ready;
+    void devicePixelRatio.current;
     if (canvas && spec && near && width) drawChart(canvas, width, spec as Parameters<typeof drawChart>[2]);
   });
 
@@ -54,7 +58,8 @@
         <button
           aria-label="{chart.title}. Tap to pin a day, or use the left and right arrows."
           onclick={(e) => e.detail && pin(e)}
-          onpointermove={(e) => e.buttons && pin(e)}
+          onpointerdown={(e) => drag.start(e)}
+          onpointermove={(e) => (e.pointerType === 'touch' ? drag.includes(e) : e.buttons) && pin(e)}
           onkeydown={key}
         >
           <canvas bind:this={canvas} style:height="{spec.height}px"></canvas>

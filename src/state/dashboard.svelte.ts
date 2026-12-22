@@ -28,7 +28,7 @@ export class Dashboard {
   /** The earliest date that can be picked. */
   readonly earliest = $derived(this.birth === null ? this.today - OLDEST_WITHOUT_BIRTH : Math.min(this.birth, this.today));
   readonly model = $derived.by(() => buildModel(this.logs.days, this.settings.current, this.today));
-  readonly range = $derived.by(() => selectRange(this.model, this.choice, this.today));
+  readonly range = $derived.by(() => selectRange(this.model, this.choice, this.today, this.historyStart));
   readonly hidden = $derived.by(() => hiddenYarns(this.settings.hidden, this.range.n));
   readonly waiting = $derived(this.requested !== this.choice);
   readonly historyPending = $derived.by(() => this.logs.loading && this.logs.loadedFrom > this.historyStart);
@@ -59,6 +59,8 @@ export class Dashboard {
   /** Switches range. The current blanket stays until the days of the new one are loaded. */
   async show(choice: RangeChoice) {
     this.requested = choice;
+    // The page can stay open past midnight.
+    if (todayNumber() !== this.today) return this.resume();
     const [from, to] = rangeBounds(choice, this.today, this.historyStart);
     if (from < this.logs.loadedFrom) {
       await this.logs.ensure(choice.preset === 'all' ? from : from - lookback(to - from + 1), this.today);
@@ -69,21 +71,21 @@ export class Dashboard {
     this.selection.pick(newestLogged(this.range.rows)?.num ?? this.today);
   }
 
-  async retry() {
-    await this.logs.refresh(this.today);
-    if (this.logs.failed) return;
-    if (!this.ready || this.waiting) await this.show(this.requested);
-    await this.loadHistory();
-  }
-
-  /** Called when the viewer returns to the page, perhaps on another day. */
-  async resume() {
+  /** Called when the viewer returns to the page, perhaps on another day. Also finishes a load that failed. */
+  async resume(): Promise<void> {
+    const { selected } = this.selection;
     const newest = newestLogged(this.range.rows)?.num;
-    const following = this.selection.selected.num === newest;
     this.today = todayNumber();
     await this.logs.refresh(this.today);
-    const latest = newestLogged(this.range.rows)?.num;
-    if (this.ready && following && latest !== undefined && latest !== newest) this.selection.pick(latest);
+    if (this.logs.failed) return;
+    if (!this.ready || this.waiting) {
+      await this.show(this.requested);
+    } else {
+      // Follow the newest day, unless the viewer was looking at another one or picked one meanwhile.
+      const latest = newestLogged(this.range.rows)?.num;
+      if (this.selection.selected === selected && selected.num === newest && latest !== undefined && latest !== newest) this.selection.pick(latest);
+    }
+    if (this.ready) await this.loadHistory();
   }
 
   /** Opens a day on the blanket, animated. */

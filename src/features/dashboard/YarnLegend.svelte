@@ -75,7 +75,11 @@
     line-height: 1.2;
   }
 
-  button[aria-pressed='false'] {
+  button[aria-pressed='false'] svg {
     opacity: 0.42;
+  }
+
+  button[aria-pressed='false'] b {
+    text-decoration: line-through;
   }
 </style>

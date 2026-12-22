@@ -20,6 +20,7 @@
     display: flex;
     justify-content: space-between;
     max-width: 560px;
+    overflow-x: auto;
   }
 
   a {

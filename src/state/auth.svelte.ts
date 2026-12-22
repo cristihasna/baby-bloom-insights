@@ -29,6 +29,9 @@ export class Auth {
 
   /** The token for the API, or null after sending the viewer back to sign in. */
   token(): string | null {
+    // Another tab may have signed in again since.
+    const stored = this.status === 'signed-in' ? loadStoredSession() : null;
+    if (stored && !isSessionExpired(stored)) this.session = stored;
     if (this.session && !isSessionExpired(this.session)) return this.session.idToken ?? this.session.accessToken;
     if (this.status === 'signed-in') this.expire();
     return null;

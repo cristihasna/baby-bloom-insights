@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { devicePixelRatio } from 'svelte/reactivity/window';
   import { blanketSpec } from '@/domain/blanket';
   import type { Day } from '@/domain/day-model';
   import { eventAt } from '@/domain/events';
@@ -8,15 +9,20 @@
   import { dayRow } from '@/knit/stitches';
   import type { Dashboard } from '@/state/dashboard.svelte';
   import { fonts } from '@/state/fonts.svelte';
+  import { SidewaysDrag } from './drag';
   import Readout from './Readout.svelte';
 
   /** `height` reports the drawn height, so the day card beside it can match. */
   let { view, height = $bindable(0) }: { view: Dashboard; height?: number } = $props();
 
   const LOOP = 10.84;
+  const STILL = 4;
   let canvas: HTMLCanvasElement;
   let fabric = $state.raw<Fabric | null>(null);
   let width = $state(0);
+  const drag = new SidewaysDrag();
+  /** Where the mouse was when it last chose a row. */
+  let anchor: number | null = null;
 
   const spec = $derived(width && view.range.n ? blanketSpec(view.range, view.settings.hidden, width, view.birth) : null);
   const lastNum = $derived(view.range.rows.at(-1)?.num ?? 0);
@@ -40,6 +46,7 @@
     return () => created.destroy();
   });
   $effect(() => {
+    void devicePixelRatio.current;
     if (!fabric || !spec) return;
     height = spec.height;
     const { row, event } = untrack(() => open);
@@ -55,8 +62,24 @@
   function locate(e: MouseEvent): { day: Day; minute: number; tolerance: number } | null {
     if (!fabric || !spec) return null;
     const box = canvas.getBoundingClientRect();
-    const hit = fabric.hit(e.clientX - box.left, e.clientY - box.top);
+    const y = e.clientY - box.top;
+    const hit = fabric.hit(e.clientX - box.left, y);
+    // Opening a row moves it from under the mouse. Until the mouse moves up or down, it still means that row.
+    const { day } = view.shown;
+    if (anchor !== null && day && Math.abs(y - anchor) <= STILL) return { ...hit, day };
+    if (anchor !== null || (e instanceof PointerEvent && e.type === 'pointermove' && e.pointerType !== 'touch')) anchor = y;
     return { ...hit, day: spec.rows[hit.row] };
+  }
+
+  function press(e: PointerEvent) {
+    drag.start(e);
+    if (e.pointerType === 'touch') anchor = null;
+  }
+
+  function leave(e: PointerEvent) {
+    if (e.pointerType === 'touch') return;
+    anchor = null;
+    view.selection.leave();
   }
 
   function move(e: PointerEvent) {
@@ -64,7 +87,7 @@
     if (!at) return;
     const event = () => eventAt(at.day, at.minute, at.tolerance);
     if (e.pointerType !== 'touch') view.selection.hover({ num: at.day.num, event: event() });
-    else if (e.buttons && at.day === view.shown.day) view.selection.scrub(event());
+    else if (drag.includes(e) && at.day === view.shown.day) view.selection.scrub(event());
   }
 
   function tap(e: MouseEvent) {
@@ -98,7 +121,8 @@
   <button
     aria-label="Blanket of days, newest at the top. Tap a row to stretch it open. Up and down arrows change the day, left and right step through its events."
     onpointermove={move}
-    onpointerleave={(e) => e.pointerType !== 'touch' && view.selection.leave()}
+    onpointerdown={press}
+    onpointerleave={leave}
     onclick={tap}
     onkeydown={key}
   >

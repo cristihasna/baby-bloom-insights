@@ -25,7 +25,10 @@ export interface NoteEvent {
 export interface Day {
   num: number;
   iso: string;
-  /** partial: today, or a day the log hasn't reached the end of. empty: nothing logged. */
+  /**
+   * partial: today, a day the log hasn't reached the end of, or one where nothing was logged but a weight, a
+   * note or the end of the night before. empty: nothing logged. Only complete days count in averages.
+   */
   status: 'complete' | 'partial' | 'empty';
   /** Minutes of this day the log covers. Later than this is unknown, not awake. */
   knownUntil: number;
@@ -112,16 +115,17 @@ function toSession(item: { start: string; end: string; durationMinutes: number; 
   return { start, end, minutes, raw: item.rawMessages ?? [] };
 }
 
-/** Sorted, without duplicates, and with overlaps trimmed so no minute is counted twice. */
-function tidy(sessions: Array<Session | null>, trim: boolean): Session[] {
+/** Sorted and without duplicates. With `merge`, overlapping sessions become one: the same sleep logged twice. */
+function tidy(sessions: Array<Session | null>, merge: boolean): Session[] {
   const sorted = sessions.filter((s): s is Session => s !== null).sort((a, b) => a.start - b.start || b.end - a.end);
   const out: Session[] = [];
   for (const s of sorted) {
     const previous = out[out.length - 1];
     if (previous && s.start === previous.start && s.end === previous.end) continue;
-    if (trim && previous && s.start < previous.end) {
+    if (merge && previous && s.start < previous.end) {
       if (s.end <= previous.end) continue;
-      out.push({ ...s, start: previous.end, minutes: s.end - previous.end });
+      const minutes = previous.minutes + s.end - previous.end;
+      out[out.length - 1] = { start: previous.start, end: s.end, minutes, raw: [...previous.raw, ...s.raw] };
       continue;
     }
     out.push(s);
@@ -215,6 +219,10 @@ export function buildModel(data: DaySummary[], settings: Settings, today: number
   const feedPieces = slice(feeds);
   const byTime = (a: { at: number }, b: { at: number }) => a.at - b.at;
 
+  const windowUp = settings.nightEndHour * 60;
+  // A night that starts at 00:30 is late in the evening before.
+  const windowBed = settings.nightStartHour * 60 + (settings.nightStartHour < 12 ? DAY : 0);
+
   const days: Day[] = [];
   for (let num = first; num <= last; num++) {
     const start = num * DAY;
@@ -229,22 +237,28 @@ export function buildModel(data: DaySummary[], settings: Settings, today: number
     const isEmpty = !weight && Object.values(day).every((list) => list.length === 0);
     const night = nights.get(num - 1) ?? null;
     const nextNight = nights.get(num) ?? null;
-    let knownUntil = Math.max(0, Math.min(DAY, known - start));
+    const naps = day.naps.filter((p) => p.session.start >= start);
+    const started = day.feeds.filter((p) => p.session.start >= start);
+    const active = naps.length > 0 || started.length > 0 || day.diapers.length > 0 || nextNight !== null;
+
+    let knownUntil = isEmpty ? 0 : Math.max(0, Math.min(DAY, known - start));
     // The API only returns sleeps that have ended, so during the night the current one is missing. Without
     // this, yesterday evening and this morning would be drawn as time awake.
-    if (num === today - 1 && !nextNight) {
+    const unfinished = num === today - 1 && (!nextNight || nextNight.end <= start + DAY);
+    if (unfinished || (num < today && !active)) {
       const spans = [...day.nights, ...day.naps, ...day.feeds].map((p) => p.to);
       const moments = [...day.diapers, ...day.notes].map((e) => e.at);
       knownUntil = Math.min(knownUntil, Math.max(0, ...spans, ...moments));
     }
-    if (num === today && !night) knownUntil = 0;
-    const status = isEmpty ? 'empty' : num >= today || knownUntil < DAY ? 'partial' : 'complete';
+    if (num === today && (!night || night.end <= start)) knownUntil = 0;
+    const status = isEmpty ? 'empty' : num >= today || knownUntil < DAY || !active ? 'partial' : 'complete';
 
     // A night whose last logged stretch ended before midnight hasn't had its morning logged.
-    const up = night && night.end > start ? night.end - start : null;
+    // Before the usual end of today's night, the last waking may not be the morning yet.
+    const asleep = num === today && night !== null && !naps.length && known < start + windowUp && night.end < start + windowUp - 120;
+    const up = night && night.end > start && !asleep ? night.end - start : null;
     const bed = nextNight ? nextNight.start - start : null;
 
-    const naps = day.naps.filter((p) => p.session.start >= start);
     const edges: Array<[number | null, number | null]> = [];
     let from = up;
     for (const nap of naps) {
@@ -256,8 +270,6 @@ export function buildModel(data: DaySummary[], settings: Settings, today: number
     const spans = edges.map(span);
     const gaps = spans.filter((g): g is number => g !== null);
 
-    const started = day.feeds.filter((p) => p.session.start >= start);
-    const [windowUp, windowBed] = [settings.nightEndHour * 60, settings.nightStartHour * 60];
     const nightLogged = sumOf(day.nights, (p) => p.to - p.from);
     const napLogged = sumOf(day.naps, (p) => p.to - p.from);
     const whole = status === 'complete' && up !== null && bed !== null;
@@ -286,14 +298,13 @@ export function buildModel(data: DaySummary[], settings: Settings, today: number
   }
 
   // Usual night: the mean of the 30 days before. The Settings hours stand in until 3 of them are known.
-  const lateBed = settings.nightStartHour < 12 ? DAY : 0;
   days.forEach((day, i) => {
     const before = days.slice(Math.max(0, i - USUAL_DAYS), i);
     const ups = before.flatMap((d) => (d.up === null ? [] : [d.up]));
     const beds = before.flatMap((d) => (d.bed === null ? [] : [d.bed]));
     day.usual = ups.length >= USUAL_MIN && beds.length >= USUAL_MIN;
-    day.usualUp = day.usual ? mean(ups)! : settings.nightEndHour * 60;
-    day.usualBed = day.usual ? mean(beds)! : settings.nightStartHour * 60 + lateBed;
+    day.usualUp = day.usual ? mean(ups)! : windowUp;
+    day.usualBed = day.usual ? mean(beds)! : windowBed;
     const spans = (list: Piece[]) => list.map((p) => `${p.from}-${p.to}`).join();
     day.signature = [
       day.num, day.status, day.knownUntil, spans(day.nights), spans(day.naps), spans(day.feeds),

@@ -3,6 +3,7 @@ import { dayNumber } from '@/domain/dates';
 import { eventsOf } from '@/domain/events';
 import { ApiError } from '@/lib/api';
 import { syntheticLog } from '@/test/fixtures';
+import { Auth } from './auth.svelte';
 import { Dashboard } from './dashboard.svelte';
 import { Logs } from './logs.svelte';
 import { Selection, SETTLE_MS } from './selection.svelte';
@@ -49,7 +50,7 @@ describe('loading', () => {
     expect(requests).toHaveLength(3);
     expect(view.range.n).toBe(10);
   });
-  it('waits for Retry after a failed first load', async () => {
+  it('waits for a retry after a failed first load', async () => {
     let down = true;
     const { view, logs, requests } = setup(() => {
       if (down) throw new Error('offline');
@@ -57,10 +58,10 @@ describe('loading', () => {
     await view.start();
     expect([view.ready, logs.failed, requests.length]).toEqual([false, true, 1]);
     down = false;
-    await view.retry();
+    await view.resume();
     expect([view.ready, logs.failed, view.range.n]).toEqual([true, false, 7]);
   });
-  it('keeps the week when the history fails, and Retry finishes the requested range', async () => {
+  it('keeps the week when the history fails, and a retry finishes the requested range', async () => {
     let down = true;
     const { view, logs } = setup(({ from }) => {
       if (down && from < '2025-03-01') throw new Error('offline');
@@ -69,10 +70,10 @@ describe('loading', () => {
     await view.show({ preset: 'all' });
     expect([view.range.n, view.waiting, logs.failed]).toEqual([7, true, true]);
     down = false;
-    await view.retry();
+    await view.resume();
     expect([view.range.n, view.waiting, logs.failed]).toEqual([407, false, false]);
   });
-  it('clears a failed refresh on Retry', async () => {
+  it('clears a failed refresh on a retry', async () => {
     let down = false;
     const { view, logs } = setup(() => {
       if (down) throw new Error('offline');
@@ -82,7 +83,7 @@ describe('loading', () => {
     await view.resume();
     expect(logs.failed).toBe(true);
     down = false;
-    await view.retry();
+    await view.resume();
     expect(logs.failed).toBe(false);
   });
   it('signs out on 401', async () => {
@@ -91,6 +92,14 @@ describe('loading', () => {
     });
     await view.start();
     expect(access.expire).toHaveBeenCalledOnce();
+  });
+  it('switches to the new day when a range is picked after midnight', async () => {
+    const { view, requests } = setup();
+    await view.start();
+    vi.setSystemTime(new Date('2025-04-21T00:10:00'));
+    await view.show({ preset: 'all' });
+    expect(view.range.rows.at(-1)!.num).toBe(today + 1);
+    expect(requests.at(-1)).toBe('2025-04-13..2025-04-21');
   });
   it('leaves no gap when the tab returns weeks later', async () => {
     const { view, requests } = setup();
@@ -108,6 +117,13 @@ describe('ranges', () => {
     await view.show({ preset });
     expect(view.range.n).toBe(n);
     expect(view.day?.num).toBe(today);
+  });
+  it('means the same "All" whatever was opened before', async () => {
+    const { view } = setup(undefined, null);
+    await view.start();
+    await view.show({ preset: 'custom', from: dayNumber('2024-12-01'), to: dayNumber('2024-12-10') });
+    await view.show({ preset: 'all' });
+    expect(view.range.n).toBe(91);
   });
   it('keeps the selected day while history arrives', async () => {
     let release = () => {};
@@ -167,6 +183,41 @@ describe('selection', () => {
     s.hover(day(8));
     vi.advanceTimersByTime(SETTLE_MS);
     expect([s.selected.num, s.target.num]).toEqual([5, 8]);
+  });
+});
+
+describe('auth', () => {
+  const session = (accessToken: string, minutes: number) => ({ accessToken, tokenType: 'Bearer', expiresAt: Date.now() + minutes * 60_000 });
+  const store = (value: object) => localStorage.setItem('baby-bloom-cognito-session', JSON.stringify(value));
+  beforeEach(() => {
+    sessionStorage.clear();
+    history.replaceState(null, '', '/');
+  });
+  it('uses the newer session of another tab instead of ending it', async () => {
+    store(session('old', 60));
+    const auth = new Auth();
+    await auth.start();
+    expect(auth.token()).toBe('old');
+    vi.advanceTimersByTime(61 * 60_000);
+    store(session('new', 60));
+    expect(auth.token()).toBe('new');
+    expect(auth.status).toBe('signed-in');
+  });
+  it('ends an expired session', async () => {
+    store(session('old', 60));
+    const auth = new Auth();
+    await auth.start();
+    vi.advanceTimersByTime(61 * 60_000);
+    expect(auth.token()).toBeNull();
+    expect([auth.status, localStorage.getItem('baby-bloom-cognito-session')]).toEqual(['signed-out', null]);
+  });
+  it.each(['/#access_token=other&expires_in=3600', '/?error_description=Call+us', '/?code=x&state=y'])('ignores %s when no sign-in was started', async (link) => {
+    store(session('mine', 60));
+    history.replaceState(null, '', link);
+    const auth = new Auth();
+    await auth.start();
+    expect(auth.token()).toBe('mine');
+    expect(location.search + location.hash).toBe('');
   });
 });
 

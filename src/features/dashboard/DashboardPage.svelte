@@ -40,17 +40,18 @@
   });
 
   function visible() {
-    if (document.visibilityState === 'visible') void view.resume();
+    if (document.visibilityState === 'visible' && !logs.loading) void view.resume();
   }
 </script>
 
 <svelte:document onvisibilitychange={visible} />
+<svelte:window onfocus={visible} />
 
 {#if !view.ready}
   {#if logs.failed}
     <Notice title="The logs didn’t load">
       <p>Check your connection and try again.</p>
-      <button class="primary" onclick={() => view.retry()}>Try again</button>
+      <button class="primary" onclick={() => view.resume()}>Try again</button>
       <button class="text-button" onclick={() => auth.signOut()}>Sign out</button>
     </Notice>
   {:else}
@@ -60,7 +61,7 @@
   <main bind:clientWidth={width} class={{ wide }}>
     <Header {view} {wide} onsettings={() => (settingsOpen = true)} />
     {#if logs.failed}
-      <p class="status" role="alert">Some days didn’t load. <button class="text-button" onclick={() => view.retry()}>Try again</button></p>
+      <p class="status" role="alert">Some days didn’t load. <button class="text-button" onclick={() => view.resume()}>Try again</button></p>
     {:else if view.waiting}
       <p class="status" role="status">Loading those dates…</p>
     {/if}

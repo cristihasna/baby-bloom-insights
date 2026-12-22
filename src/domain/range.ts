@@ -38,9 +38,9 @@ export interface DayRange {
   n: number;
 }
 
-/** The part of the model in a range. Days before the first logged one are left out. */
-export function selectRange(model: Model, choice: RangeChoice, today: number): DayRange {
-  const [from, to] = rangeBounds(choice, today, model.first);
+/** The part of the model in a range. "All" begins at `earliest`. Days before the first logged one are left out. */
+export function selectRange(model: Model, choice: RangeChoice, today: number, earliest = model.first): DayRange {
+  const [from, to] = rangeBounds(choice, today, earliest);
   const rows = model.days.slice(Math.max(0, from - model.first), Math.max(0, to - model.first + 1));
   const n = rows.length;
   const start = Math.max(0, from - model.first);

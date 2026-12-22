@@ -9,7 +9,7 @@ in the same change.
 One Docker Compose based dev container **per repo**, opened on the **main checkout** (never a linked
 worktree). It provides Node 24, the `claude` CLI, `herdr`, `gh`, Chromium for the chrome-devtools MCP server,
 and an `sshd` so the host's herdr can attach to agents running inside. All git worktrees are created from inside
-this one container and share its toolchain. The Node project (Vite + React) is at the repo root. Published on the
+this one container and share its toolchain. The Node project (Vite + Svelte) is at the repo root. Published on the
 host's `127.0.0.1`: sshd, the Vite dev server (5173) and the DevTools port of the MCP's headless Chromium.
 
 Everything is addressed by absolute host paths that are **mounted at the same path inside the container**

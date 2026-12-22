@@ -208,6 +208,13 @@ export async function completeCognitoHostedUISignIn(): Promise<CognitoSession | 
     return null;
   }
 
+  // Sign-in always stores a state first. Without one, this link did not come from a sign-in started here, so
+  // it must not replace or end the current session.
+  if (!sessionStorage.getItem(STATE_STORAGE_KEY)) {
+    cleanupCallbackUrl();
+    return null;
+  }
+
   try {
     if (callbackError) {
       throw new Error(`Cognito authentication error: ${callbackError}`);

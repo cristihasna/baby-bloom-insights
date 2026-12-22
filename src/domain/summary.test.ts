@@ -51,6 +51,12 @@ it('says when weight went down, and draws the loss below zero', () => {
   expect(chart(range, 'gain').spec!.min).toBeLessThan(0);
 });
 
+it('keeps the weight gain axis readable after a big jump', () => {
+  const { model, range } = make([apiDay('2025-02-01', { feeds: ['10:00-10:10'] }), apiDay('2025-04-01', { weight: 10200 }), apiDay('2025-04-02', { weight: 10550 }), apiDay('2025-04-12', { weight: 10300 })], { preset: '3months' });
+  const gain = buildSections(range, model, birth, false).flatMap((s) => s.charts).find((c) => c.id === 'gain')!;
+  expect(gain.spec!.ticks.length).toBeLessThanOrEqual(7);
+});
+
 it('survives an empty range', () => {
   const { model, range } = make([]);
   expect(range.n).toBe(0);
@@ -70,6 +76,10 @@ describe('events', () => {
       '00:00 Night sleep 10h 0m', '09:00 Diaper wet and dirty', '12:00 Nap 1h 0m', '12:30 Feed 10 min', '15:00 Note', '21:00 Night sleep 10h 0m',
     ]);
     expect(eventsOf(day)[0].when).toBe('21:00 to 07:00');
+  });
+  it('gives events of one kind in the same minute their own keys', () => {
+    const twice = make([apiDay('2025-04-15', { notes: [['10:00', 'One'], ['10:00', 'Two']], diapers: [['10:00', 'WET'], ['10:00', 'WET_AND_DIRTY']] })]).model.byNum(dayNumber('2025-04-15'))!;
+    expect(new Set(eventsOf(twice).map((e) => e.key)).size).toBe(4);
   });
   it('prefers short events over the sleep around them', () => {
     expect(eventAt(day, 755, 9)?.name).toBe('Feed');

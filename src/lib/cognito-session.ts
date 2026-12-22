@@ -67,11 +67,19 @@ export function loadStoredSession(): CognitoSession | null {
 }
 
 export function storeSession(session: CognitoSession) {
-  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+  try {
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+  } catch {
+    // Storage can be blocked. The session then lasts until the page closes.
+  }
 }
 
 export function clearStoredSession() {
-  localStorage.removeItem(SESSION_STORAGE_KEY);
+  try {
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch {
+    // Blocked storage has nothing to remove.
+  }
 }
 
 export function getUserFromSession(session: CognitoSession | null): CognitoUser | null {

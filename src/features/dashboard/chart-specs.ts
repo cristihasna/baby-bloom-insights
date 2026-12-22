@@ -195,7 +195,7 @@ export function buildSections(range: DayRange, model: Model, birth: number | nul
   const gainValues = rows.flatMap((d) => gains.get(d.num) ?? []);
   const maxGain = roundUp(Math.max(60, ...gainValues), 100);
   const minGain = Math.min(0, Math.floor(Math.min(0, ...gainValues) / 100) * 100);
-  const gainStep = maxGain - minGain > 300 ? 200 : 50 * Math.ceil((maxGain - minGain) / 200);
+  const gainStep = [50, 100, 200, 500, 1000, 2000].find((step) => step >= (maxGain - minGain) / 5) ?? 5000;
   const noWeight = historyPending ? 'Looking for weigh-ins in earlier days.' : 'No weight logged yet.';
 
   const weightText = !now
@@ -467,7 +467,7 @@ export function buildSections(range: DayRange, model: Model, birth: number | nul
                 spec: gainValues.length
                   ? make(180, {
                       min: minGain, max: maxGain,
-                      ticks: ticksTo(maxGain, gainStep).concat(minGain < 0 ? [0, minGain] : []), format: (v: number) => `${v}g`,
+                      ticks: ticksTo(maxGain, gainStep).concat(minGain < 0 ? [0] : [], -minGain >= gainStep / 2 ? [minGain] : []), format: (v: number) => `${v}g`,
                       bars: [{ fill: 'wet' as const, value: (d: Day) => gains.get(d.num) }],
                     })
                   : null,

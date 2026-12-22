@@ -45,6 +45,13 @@ export function eventsOf(day: Day): DayEvent[] {
     add({ yarn: 'note', from: at, to: at, name: 'Note', detail: '', when: clock(at), messages: [text] });
   }
   events.sort((a, b) => a.from - b.from || b.to - a.to);
+  // Two events of one kind can share a minute.
+  const seen = new Map<string, number>();
+  for (const event of events) {
+    const times = seen.get(event.key) ?? 0;
+    seen.set(event.key, times + 1);
+    if (times) event.key += `#${times}`;
+  }
   cache.set(day, events);
   return events;
 }

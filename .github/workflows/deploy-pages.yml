@@ -44,6 +44,27 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Without these the build succeeds but the page is blank.
+      - name: Check settings
+        env:
+          VITE_AWS_REGION: ${{ vars.VITE_AWS_REGION }}
+          VITE_COGNITO_AUTHORITY: ${{ vars.VITE_COGNITO_AUTHORITY }}
+          VITE_COGNITO_USER_POOL_CLIENT_ID: ${{ vars.VITE_COGNITO_USER_POOL_CLIENT_ID }}
+          VITE_COGNITO_DOMAIN: ${{ vars.VITE_COGNITO_DOMAIN }}
+          VITE_COGNITO_REDIRECT_SIGN_IN: ${{ vars.VITE_COGNITO_REDIRECT_SIGN_IN }}
+          VITE_COGNITO_REDIRECT_SIGN_OUT: ${{ vars.VITE_COGNITO_REDIRECT_SIGN_OUT }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: |
+          missing=0
+          for name in VITE_AWS_REGION VITE_COGNITO_AUTHORITY VITE_COGNITO_USER_POOL_CLIENT_ID VITE_COGNITO_DOMAIN \
+            VITE_COGNITO_REDIRECT_SIGN_IN VITE_COGNITO_REDIRECT_SIGN_OUT VITE_API_BASE_URL; do
+            if [ -z "${!name// /}" ]; then
+              echo "::error::The github-pages environment has no variable $name"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - name: Type check
         run: npm run check
 

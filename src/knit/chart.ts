@@ -92,7 +92,8 @@ export function drawChart<T>(canvas: HTMLCanvasElement, width: number, spec: Cha
   if (!g || width <= 0) return;
   const { items, height } = spec;
   const n = items.length;
-  const pixels = Math.min(devicePixelRatio || 1, 3);
+  // Bars thinner than a pixel would wash out, so long ranges are drawn large and scaled down.
+  const pixels = n > 100 ? 3 : Math.min(devicePixelRatio || 1, 3);
   canvas.width = Math.round(width * pixels);
   canvas.height = Math.round(height * pixels);
   g.scale(pixels, pixels);

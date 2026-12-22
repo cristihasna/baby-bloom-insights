@@ -37,6 +37,15 @@ describe('sleep across midnight', () => {
     expect(model([data])(D2).up).toBe(at(7));
   });
 
+  it('merges a sleep logged twice', () => {
+    const d = model([apiDay(D1, { sleeps: ['21:00-07:00', '21:03-07:02'] }), apiDay(D2, { sleeps: ['12:30-13:30', '12:31-13:32', '21:00-07:00'] })])(D2);
+    expect(d).toMatchObject({ up: at(7, 2), wakeups: null, napCount: 1, napAverage: 62, napLogged: 62 });
+    expect(d.naps[0].session.raw).toHaveLength(4);
+  });
+  it.each([21, 0, 1])('counts daytime feeds as daytime with the night starting at %i', (nightStartHour) => {
+    const d = model([apiDay(D1, { sleeps: ['23:30-08:30'] }), apiDay(D2, { feeds: ['09:00-09:10', '12:00-12:10'] })], D2, { ...SETTINGS, nightStartHour });
+    expect(d(D2)).toMatchObject({ feedCount: 2, nightFeeds: 0 });
+  });
   it('keeps zero-length sessions at zero', () => {
     const data = apiDay(D1, { feeds: ['10:00-10:00'] });
     expect(model([data])(D1)).toMatchObject({ feedCount: 1, feedMinutes: 0 });
@@ -87,6 +96,13 @@ describe('finding the night', () => {
     const d = night(['09:00-10:30', '11:15-12:45', '13:30-15:00', '15:45-17:00', '21:10-00:10'], ['00:50-04:00', '04:40-07:10', '08:00-09:30']);
     expect(d).toMatchObject({ bed: at(21, 10), naps: [4, 1], wakeups: 2 });
   });
+  it('keeps the naps of a baby with 40-minute wake windows out of the night', () => {
+    const d = night(
+      ['09:40-11:00', '11:40-13:00', '13:40-15:00', '15:40-16:50', '17:30-19:00', '19:40-20:40', '21:20-00:30'],
+      ['01:00-04:00', '04:30-07:05', '07:45-09:00'],
+    );
+    expect(d).toEqual({ bed: at(21, 20), up: at(7, 5), naps: [6, 1], wakeups: 2 });
+  });
   it('leaves wake-ups unknown when the night is one block', () => {
     expect(night(['21:00-07:00'], []).wakeups).toBeNull();
   });
@@ -112,7 +128,29 @@ describe('days that are not finished', () => {
   });
 });
 
+describe('a night still going on', () => {
+  const asleep = [apiDay(D1, { sleeps: ['21:00-07:00'] }), apiDay(D2, { sleeps: ['12:00-13:00', '21:00-23:30', '23:50-02:10'] })];
+  it('does not call the last waking the morning', () => {
+    const d = model([...asleep, apiDay(D3, { diapers: [['02:20', 'WET']] })], D3);
+    expect(d(D3)).toMatchObject({ up: null, wakeups: null, knownUntil: at(2, 20) });
+  });
+  it('accepts an early morning once the day has begun', () => {
+    expect(model([...asleep, apiDay(D3, { feeds: ['08:30-08:40'] })], D3)(D3).up).toBe(at(2, 10));
+    expect(model([...asleep, apiDay(D3, { sleeps: ['05:00-05:40', '09:00-10:00'] })], D3)(D3).up).not.toBeNull();
+  });
+  it('leaves yesterday unfinished when only the evening stretch has ended', () => {
+    const d = model([apiDay(D1, { sleeps: ['21:00-07:00'] }), apiDay(D2, { sleeps: ['20:45-21:30'] }), apiDay(D3, { diapers: [['00:30', 'WET']] })], D3);
+    expect(d(D2)).toMatchObject({ status: 'partial', knownUntil: at(21, 30), sleep: null });
+    expect(d(D3)).toMatchObject({ knownUntil: 0, up: null });
+  });
+});
+
 describe('sparse days', () => {
+  it.each([['a weight', { weight: 9000 }], ['a note', { notes: [['10:00', 'Hi']] as Array<[string, string]> }], ['nothing', {}]])('does not count a day with only %s and the end of a night', (_, script) => {
+    const d = model([apiDay(D1, { sleeps: ['21:00-07:00'], feeds: ['10:00-10:10'] }), apiDay(D2, script), apiDay(D3, { feeds: ['10:00-10:10'] })])(D2);
+    expect(d.status).toBe('partial');
+    expect(d.knownUntil).toBeLessThanOrEqual(at(10));
+  });
   it('fills holes with empty days', () => {
     const d = model([apiDay(D1, { feeds: ['10:00-10:10'] }), apiDay(D3, { feeds: ['10:00-10:10'] })]);
     expect(d(D2).status).toBe('empty');

@@ -53,6 +53,11 @@
     height: 92px;
   }
 
+  .big .small {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
   .step {
     display: grid;
     flex: none;
@@ -70,15 +75,15 @@
 
   .top {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 10px;
+    gap: 0 10px;
     font-size: 14px;
     white-space: nowrap;
   }
 
   .line {
     font-size: 15px;
-    white-space: nowrap;
   }
 
   .line b {
@@ -86,7 +91,13 @@
   }
 
   .small {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     font-size: 14px;
+    overflow-wrap: anywhere;
     white-space: pre-line;
   }
 </style>
