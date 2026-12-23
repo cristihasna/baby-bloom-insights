@@ -32,7 +32,7 @@
   }
 
   dialog::backdrop {
-    background: rgb(8 28 24 / 70%);
+    background: rgb(5 8 22 / 70%);
   }
 
   .sheet {

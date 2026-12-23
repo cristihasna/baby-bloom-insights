@@ -1,10 +1,10 @@
 /* Canvas drawing uses the same colours from src/knit/palette.ts. */
 :root {
-  --felt: #17493f;
-  --felt-dark: #123a32;
-  --cream: #f7ebcb;
+  --felt: #121938;
+  --felt-dark: #0b1028;
+  --cream: #f5ecd6;
   --cloth: #f4dfa8;
-  --stitch: #8fb0a2;
+  --stitch: #7480b0;
   --accent: #ff7a62;
   --label: #fbfaf4;
   --thread: #d23f2c;

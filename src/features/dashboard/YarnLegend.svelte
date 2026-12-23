@@ -37,8 +37,8 @@
     {#each yarns as { key, name, amount, radius } (key)}
       <button aria-pressed={!view.hidden[key]} onclick={() => view.settings.hide(key, !view.hidden[key])}>
         <svg width="52" height="52" viewBox="-36 -36 72 72" aria-hidden="true">
-          {#if key !== 'usual'}<circle r={radius} fill={COLOR[key]} />{/if}
-          <g transform="scale({key === 'usual' ? 0.5 : radius / FULL})" fill="none" stroke={key === 'usual' ? '#F7EBCB' : SHADE[key]} stroke-width="2.4">
+          <circle r={radius} fill={key === 'usual' ? 'none' : COLOR[key]} stroke="var(--stitch)" stroke-width="1.5" />
+          <g transform="scale({key === 'usual' ? 0.5 : radius / FULL})" fill="none" stroke={key === 'usual' ? 'var(--cream)' : SHADE[key]} stroke-width="2.4">
             <path d="M-30-14C-10-30 14-28 28-12M-34 0C-12-18 16-16 34 2M-32 12C-12-4 12-2 28 18M-10 32C-4 12 10 2 33 8" />
           </g>
         </svg>

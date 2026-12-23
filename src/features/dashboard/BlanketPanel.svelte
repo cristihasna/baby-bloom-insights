@@ -35,7 +35,7 @@
     return Array.from({ length: Math.floor((spec.clothWidth - 12) / LOOP) }, (_, i) => {
       const x = 4 + i * LOOP;
       const yarn = top[Math.min(71, Math.floor((x / spec.clothWidth) * 72))];
-      return { d: `M${x} 35C${x - 3} 14 ${x - 1} 3 ${x + 3} 3C${x + 7} 3 ${x + 7} 14 ${x + 5} 35`, color: yarn ? COLOR[yarn] : '#8FB0A2' };
+      return { d: `M${x} 35C${x - 3} 14 ${x - 1} 3 ${x + 3} 3C${x + 7} 3 ${x + 7} 14 ${x + 5} 35`, color: yarn ? COLOR[yarn] : 'var(--stitch)' };
     });
   });
   const needle = $derived(Math.max(300, width));
