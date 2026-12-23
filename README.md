@@ -1,95 +1,54 @@
-# Welcome to your Lovable project
+# Baby log
 
-## Project info
+A dashboard for a baby's sleeps, feeds, diapers and weight. Each day is one row of a knitted blanket, newest on top. Built with [Svelte 5](https://svelte.dev) and [Vite](https://vite.dev). It signs in with AWS Cognito and reads the logs from an API.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Run it
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Needs Node 24.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+cp .env.example .env.local   # then fill in the values
+npm install
+npm run dev                  # http://localhost:5173
 ```
 
-**Edit a file directly in GitHub**
+The port is fixed because the sign-in redirect has to match it. `.devcontainer/` has a ready-made environment.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+| Command | What it does |
+|---|---|
+| `npm run check` | Type checks TypeScript and Svelte files |
+| `npm run lint` | Lints |
+| `npm test` | Runs the unit tests |
+| `npm run build` | Builds into `dist/` |
 
-**Use GitHub Codespaces**
+## Deploy
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+The site is on GitHub Pages. A push to `main` deploys `main`.
 
-## What technologies are used for this project?
+To deploy another branch: **Actions > Deploy to GitHub Pages > Run workflow**, pick the branch, run. Type checks and tests must pass first.
 
-This project is built with:
+To roll back, do the same and pick `main`. There is one live site, so the last deploy wins, and any push to `main` replaces a branch deploy. Browsers can keep the old version for about 10 minutes.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+A branch must be allowed under **Settings > Environments > github-pages > Deployment branches and tags**. The `VITE_*` values are variables of that environment.
 
-## Environment variables
+## Where things are
 
-Create `/.env.local` for local development and define:
+| Folder | Contents |
+|---|---|
+| `src/domain` | Turns API data into days, nights and statistics. Plain functions with tests |
+| `src/knit` | Canvas drawing: the blanket (`fabric.ts`), stitches and charts. No Svelte |
+| `src/state` | Session, settings, loaded logs, range and selected day |
+| `src/features` | Svelte components. `dashboard/chart-specs.ts` defines every chart |
+| `src/lib` | API client and Cognito sign-in |
 
-```env
-VITE_AWS_REGION=us-east-1
-VITE_COGNITO_AUTHORITY=https://cognito-idp.us-east-1.amazonaws.com/us-east-1_xxxxx
-VITE_COGNITO_USER_POOL_CLIENT_ID=xxxxxxxx
-VITE_COGNITO_DOMAIN=your-domain-prefix.auth.us-east-1.amazoncognito.com
-VITE_COGNITO_REDIRECT_SIGN_IN=http://localhost:5173/
-VITE_COGNITO_REDIRECT_SIGN_OUT=http://localhost:5173/
-VITE_COGNITO_RESPONSE_TYPE=code
-VITE_COGNITO_SCOPES=openid email profile
-VITE_API_BASE_URL=https://api.example.com
-```
+Rules worth knowing before changing something:
 
-For production, set the same keys in your hosting platform's build/runtime environment settings.
+- **Times are the wall-clock times in the log.** They never pass through `Date`, so the viewer's time zone can't shift them. A day is a day number and a moment is minutes.
+- **The API lists a sleep once, under the day it starts.** `day-model.ts` splits it at midnight for drawing.
+- **The night is found from the sleeps**, using the night hours in Settings as a hint. See `findNight` in `night.ts`.
+- **A night logged as one block counts as "wake-ups not logged", not zero**, because the log can't tell which it was. `hasWakings` in `night.ts` is the only place that decides this.
+- **Unknown is `null`, never 0.** Averages skip it and the page shows a dash.
+- **Averages, comparisons and records of daily totals use finished days only.**
+- **Today is never shown**, because its data is incomplete. Every range ends yesterday (`yesterday` in `dashboard.svelte.ts`). Today's logs are still loaded, because last night ends in them.
 
-Notes:
-- `VITE_*` values are bundled into the frontend, so never store secrets in them.
-- Google client secrets stay in AWS Cognito/Firebase/IdP backend configuration, not in this repo.
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+This repository is public. Test data in `src/test/fixtures.ts` is invented, so keep real logs out.

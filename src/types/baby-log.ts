@@ -57,10 +57,4 @@ export interface Settings {
   nightEndHour: number; // 0-23
 }
 
-export interface DateRange {
-  startDate: Date;
-  endDate: Date;
-  preset: 'week' | '2weeks' | 'month' | '3months' | 'all' | 'custom';
-}
-
-export type OverlayType = 'naps' | 'feedings' | 'wetDiapers' | 'dirtyDiapers' | 'comments' | 'nightIndicator';
+export type Preset = 'week' | '2weeks' | 'month' | '3months' | 'all';

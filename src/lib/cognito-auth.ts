@@ -1,5 +1,5 @@
 import { cognitoEnv } from '@/lib/env';
-import { CognitoSession, getTokenExpiry } from '@/lib/cognito-session';
+import { type CognitoSession, getTokenExpiry, loadStoredSession } from '@/lib/cognito-session';
 
 export type HostedUIProvider = 'Google' | 'COGNITO';
 
@@ -206,6 +206,14 @@ export async function completeCognitoHostedUISignIn(): Promise<CognitoSession | 
 
   if (!callbackError && !tokenHash && !code) {
     return null;
+  }
+
+  // Sign-in always stores a state first. Without one, this link did not come from a sign-in started here, so
+  // it must not replace or end the current session.
+  if (!sessionStorage.getItem(STATE_STORAGE_KEY)) {
+    cleanupCallbackUrl();
+    if (loadStoredSession()) return null;
+    throw new Error('Sign-in was not finished. Please try again.');
   }
 
   try {

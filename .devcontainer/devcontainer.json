@@ -19,7 +19,7 @@
         "anthropic.claude-code",
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
-        "bradlc.vscode-tailwindcss",
+        "svelte.svelte-vscode",
         "vitest.explorer"
       ]
     }
